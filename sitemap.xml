@@ -2,6 +2,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>https://idcm-svg.github.io/HFTTC.github.io/atom.xml/index.html</loc>
+    
+    <lastmod>2026-12-07</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/linux-kernel-heap-spray/</loc>
+    
+    <lastmod>2026-12-07</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/fortigate-lab/</loc>
     
     <lastmod>2026-12-07</lastmod>
@@ -2057,6 +2075,27 @@
   
   <url>
     <loc>https://idcm-svg.github.io/HFTTC.github.io/tags/%E6%A8%A1%E6%8B%9F%E6%89%A7%E8%A1%8C/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://idcm-svg.github.io/HFTTC.github.io/tags/heap-spray/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://idcm-svg.github.io/HFTTC.github.io/tags/slub/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://idcm-svg.github.io/HFTTC.github.io/tags/%E5%A0%86%E5%96%B7/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

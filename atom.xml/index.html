@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTF 勇者试炼</title>
+<base href="/HFTTC.github.io/game/">
+<link rel="stylesheet" href="game.css">
+<style>
+  :root {
+    --color-wrap: #272b30;
+    --color-default: #c9c9c9;
+    --red-1: #ff5252;
+    --red-2: #ff7c7c;
+    --red-3: #ffafaf;
+    --red-5: rgba(255, 228, 228, 0.15);
+    --red-5-5: rgba(255, 236, 236, 0.05);
+    --grey-9: #888;
+    --shadow-card: 0 0 10px 2px rgba(0, 0, 0, 0.24);
+  }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #171a1f;
+    color: var(--color-default);
+    font-family: 'Mulish', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  }
+  body { display: flex; justify-content: center; }
+  .lua-game-page { width: min(100%, 1080px); padding: 18px 18px 28px; }
+  .atom-back {
+    display: inline-block;
+    margin: 2px 0 14px;
+    color: var(--red-1);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .atom-back:hover { text-decoration: underline; }
+  .lua-game-intro { margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<div class="lua-game-page">
+  <a class="atom-back" href="/HFTTC.github.io/">← 返回博客</a>
+
+  <div class="lua-game-intro">
+    <p>勇者独自踏上八道 CTF 关卡：PWN、RE、IoT、Android、Web、Misc、Crypto、OSINT。勇者有 3 点生命；先找到宝剑，击败小恶魔拿到 KEY，再打开传送门。开始页可以自选关卡。</p>
+    <p class="lua-game-controls">开始页：← / → 选关　数字 1–8 直选　Enter / 空格 开始　　A / D 或 ← / → 移动　W / ↑ / 空格 跳跃　E / Shift 切换形态　J / K 挥剑　R 重开　P 暂停　Esc 返回选关</p>
+  </div>
+
+  <div class="lua-game-frame">
+    <canvas id="lua-game" width="960" height="600" tabindex="0" aria-label="CTF 勇者试炼 — 单人闯关小游戏"></canvas>
+    <div id="lua-game-error" class="lua-game-error" hidden></div>
+  </div>
+
+  <div class="lua-game-touch" aria-label="触屏操作">
+    <div class="lua-pad">
+      <button type="button" data-key="left" aria-label="向左">◀</button>
+      <button type="button" data-key="jump" aria-label="跳跃">▲</button>
+      <button type="button" data-key="switch" aria-label="切换火水形态">形</button>
+      <button type="button" data-key="attack" aria-label="挥剑">斩</button>
+      <button type="button" data-key="right" aria-label="向右">▶</button>
+    </div>
+  </div>
+
+  <div class="lua-game-actions">
+    <button type="button" id="lua-start">开始</button>
+    <button type="button" id="lua-menu">选关 (Esc)</button>
+    <button type="button" id="lua-restart">重开本关 (R)</button>
+    <button type="button" id="lua-pause">暂停 (P)</button>
+  </div>
+</div>
+
+<script src="fengari-web.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
