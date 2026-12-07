@@ -1,0 +1,905 @@
+  <!DOCTYPE html>
+  <html lang="zh-CN"  
+      data-theme-mode="auto"
+  >
+  <head>
+  <meta charset="utf-8">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LMV367JHNS"></script>
+  <script data-pjax>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+    gtag('config', 'G-LMV367JHNS');
+  </script>
+
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"zh-CN":"复制成功 (*^▽^*)"},"fail":{"zh-CN":"复制失败 (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = '本博客所有文章除特别声明外，均采用 BY-NC-SA 许可协议。转载请注明出处！';window.REIMU_CONFIG.anchor_icon = '23';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://idcm-svg.github.io/HFTTC.github.io';window.REIMU_CONFIG.relative = '/HFTTC.github.io/';</script>
+  <title>
+    Fortigate 环境搭建与漏洞复现 | HFTTC&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/HFTTC.github.io/css/loader.css">
+
+    <meta name="description" content="Fortigate 环境搭建：Fortigate 环境搭建主要以 7.2.2 为例，去复现 CVE-2023-27997、2022-42475、2024-21762 解包：首先拿到 7.2.2 版本的 fortigate722\FGT_VM64-v7.2.2.F-build1255-FORTINET.out.ovf 虚拟机 进行解包： 1234567891011121314151617181920">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fortigate 环境搭建与漏洞复现">
+<meta property="og:url" content="https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/fortigate-lab/index.html">
+<meta property="og:site_name" content="HFTTC&#39;s Blog">
+<meta property="og:description" content="Fortigate 环境搭建：Fortigate 环境搭建主要以 7.2.2 为例，去复现 CVE-2023-27997、2022-42475、2024-21762 解包：首先拿到 7.2.2 版本的 fortigate722\FGT_VM64-v7.2.2.F-build1255-FORTINET.out.ovf 虚拟机 进行解包： 1234567891011121314151617181920">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/001.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/002.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/003.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/004.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/005.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/006.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/007.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/008.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/009.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/010.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/011.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/012.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/013.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/014.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/015.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/016.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/017.png">
+<meta property="article:published_time" content="2026-12-07T17:55:35.000Z">
+<meta property="article:modified_time" content="2026-12-07T18:50:31.661Z">
+<meta property="article:author" content="HFTTC">
+<meta property="article:tag" content="fortigate">
+<meta property="article:tag" content="iot">
+<meta property="article:tag" content="固件">
+<meta property="article:tag" content="漏洞复现">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/fortigate-lab/001.png">
+    <link rel="canonical" href="https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/fortigate-lab/">
+      <meta name="keywords" content="南阳理工学院, 网络安全, 软件安全, 计软, CTF, Pwn, Binary">
+    <link rel="alternate" href="/HFTTC.github.io/atom.xml" title="HFTTC's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/HFTTC.github.io/images/favicon.ico">
+  
+<link rel="stylesheet" href="/HFTTC.github.io/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.2/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Fortigate 环境搭建与漏洞复现 | HFTTC's Blog","headline":"Fortigate 环境搭建与漏洞复现","description":"心之所向，无问西东","url":"https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/fortigate-lab/","inLanguage":"zh-CN"}</script>
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">少女祈祷中...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">首页</span>
+          </a>
+          <div class="main-nav-dropdown-wrap">
+            <a class="main-nav-link-wrap" href="/HFTTC.github.io/catalog" aria-haspopup="true">
+                <div class="main-nav-icon icon rotate">
+                    &#xe62b;
+                </div>
+              <span class="main-nav-link">目录</span>
+            </a>
+            <div class="main-nav-dropdown-menu" role="menu">
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/catalog/" role="menuitem">知识总目录</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/pwn/" role="menuitem">pwn知识集结</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/iot/" role="menuitem">IOT</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/kernel/" role="menuitem">Kernel</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/ai/" role="menuitem">AI</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/android/" role="menuitem">安卓逆向</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/intranet/" role="menuitem">内网渗透</a>
+            </div>
+          </div>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/notice">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">公告</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/friend">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">友链</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/archives">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">归档</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/about">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">关于</span>
+          </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/HFTTC.github.io/atom.xml" title="RSS 订阅" aria-label="RSS 订阅" target="_blank"></a>
+      <a id="nav-search-btn" class="nav-icon popup-trigger" title="搜索" aria-label="搜索"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+    <picture></picture>
+    <img  fetchpriority="high" src="/HFTTC.github.io/images/iot/covers/fortigate-lab.jpg" alt="Fortigate 环境搭建与漏洞复现">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">Fortigate 环境搭建与漏洞复现</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">文章目录</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#Fortigate-%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%EF%BC%9A"><span class="toc-number">1.</span> <span class="toc-text">Fortigate 环境搭建：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%8C%85%EF%BC%9A"><span class="toc-number">1.1.</span> <span class="toc-text">解包：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Patch-%E5%86%85%E6%A0%B8%EF%BC%9A"><span class="toc-number">1.2.</span> <span class="toc-text">Patch 内核：</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#%E5%86%85%E6%A0%B8-patch-%E6%A3%80%E6%B5%8B%EF%BC%9A"><span class="toc-number">1.2.1.</span> <span class="toc-text">内核 patch 检测：</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#patch-bin-init"><span class="toc-number">1.3.</span> <span class="toc-text">patch &#x2F;bin&#x2F;init</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A4%8D%E5%85%A5%E5%90%8E%E9%97%A8"><span class="toc-number">1.4.</span> <span class="toc-text">植入后门</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AC%A1%E9%AA%8C%E8%AF%81%EF%BC%9A"><span class="toc-number">1.5.</span> <span class="toc-text">第一次验证：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0-gdbserver%EF%BC%9A"><span class="toc-number">1.6.</span> <span class="toc-text">添加 gdbserver：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#lincensed-%E8%AE%A4%E8%AF%81%EF%BC%9A"><span class="toc-number">1.7.</span> <span class="toc-text">lincensed 认证：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AC%A1%E9%AA%8C%E8%AF%81%EF%BC%9A"><span class="toc-number">1.8.</span> <span class="toc-text">第二次验证：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-IP%EF%BC%9A"><span class="toc-number">1.9.</span> <span class="toc-text">配置 IP：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%99%BB%E5%BD%95%EF%BC%9A"><span class="toc-number">1.10.</span> <span class="toc-text">登录：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-SSLVPN%EF%BC%9A"><span class="toc-number">1.11.</span> <span class="toc-text">配置 SSLVPN：</span></a></li></ol></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/HFTTC.github.io/avatar/head.jpg" data-sizes="auto" alt="HFTTC" class="lazyload">
+  <div class="sidebar-author-name">HFTTC</div>
+  <div class="sidebar-description">心之所向，无问西东</div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>文章</div>
+    <div class="sidebar-state-number">163</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+    <div class="icon-github sidebar-social-icon">
+      <a href=https://github.com/IDCM-svg itemprop="url" target="_blank" aria-label="github" rel="noopener nofollow noreferrer"></a>
+    </div>
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/" aria-label="首页"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">首页</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/catalog" aria-label="目录"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">目录</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/notice" aria-label="公告"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">公告</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/friend" aria-label="友链"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">友链</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/archives" aria-label="归档"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">归档</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/about" aria-label="关于"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">关于</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-fortigate-lab" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2026-12-07T17:55:35.000Z" itemprop="datePublished">2026-12-08</time>
+    <time style="display: none;" id="post-update-time">2026-12-08</time>
+  </span>
+    <span class="article-date-link icon-calendar-plus" data-aos="zoom-in">
+      <time datetime="2026-12-07T18:50:31.661Z" itemprop="dateModified">2026-12-08</time>
+    </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <h3 id="Fortigate-环境搭建："><a href="#Fortigate-环境搭建：" class="headerlink" title="Fortigate 环境搭建："></a>Fortigate 环境搭建：</h3><p>Fortigate 环境搭建主要以 7.2.2 为例，去复现 CVE-2023-27997、2022-42475、2024-21762</p>
+<h4 id="解包："><a href="#解包：" class="headerlink" title="解包："></a>解包：</h4><p>首先拿到 7.2.2 版本的 fortigate722\FGT_VM64-v7.2.2.F-build1255-FORTINET.out.ovf 虚拟机</p>
+<p>进行解包：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">~/Desktop/fortigate722/                 (271 MB)</span><br><span class="line">  ├── part1_fs/                           4.2 MB   boot 分区</span><br><span class="line">  │   ├── flatkc                          4.1 MB   Linux 3.2.16 内核</span><br><span class="line">  │   ├── extlinux.conf                           启动参数</span><br><span class="line">  │   ├── ldlinux.sys / ldlinux.c32               syslinux</span><br><span class="line">  │   ├── flatkc.chk / rootfs.gz.chk  ×2   256 B   签名</span><br><span class="line">  │   └── .fgtsum / filechecksum / boot.msg       校验信息</span><br><span class="line">  │</span><br><span class="line">  ├── rootfs/                             240 MB   根文件系统（1248 文件）</span><br><span class="line">  │   ├── bin/                            107 MB   19 个 ELF + 175 个 → /bin/init 软链</span><br><span class="line">  │   │   ├── init                        69.8 MB  主程序（多合一 daemon）</span><br><span class="line">  │   │   ├── node                        33 MB    Node.js</span><br><span class="line">  │   │   └── bin.tar.xz                  29 MB    原始包</span><br><span class="line">  │   ├── lib/                            73 MB    OpenSSL3 / DPDK / IPSec_MB 等 77 个</span><br><span class="line">  │   ├── migadmin/                       16 MB    Web GUI（migadmin.tar.xz 11 MB）</span><br><span class="line">  │   ├── node-scripts/                   2.7 MB   Node 脚本（.tar.xz 411 KB）</span><br><span class="line">  │   ├── usr/                            608 KB   apache2 配置（.tar.xz 144 KB）</span><br><span class="line">  │   ├── sbin/                           212 KB   xz / ftar / init</span><br><span class="line">  │   ├── dev/ var/                       1.1 MB / 28 KB</span><br><span class="line">  │   └── etc→data/etc  init→/sbin/init  lib64→/lib  fortidev→/</span><br><span class="line">  │</span><br><span class="line">  └── datafs/                             27 MB    初始 /data（78 文件）</span><br><span class="line">      ├── lib/                            19 MB    libips.so.new、libav.so.new、libdpdkhelper.so</span><br><span class="line">      └── etc/                            7.9 MB   IPS 规则、geoip、证书密钥、fips 等 66 个文件</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h4 id="Patch-内核："><a href="#Patch-内核：" class="headerlink" title="Patch 内核："></a>Patch 内核：</h4><p>Patch 内核的目的是让被修改过的 rootfs 和 &#x2F;bin&#x2F;init 能正常启动，不被 FortiGate 的完整性检查和签名检查拦住。否则后续的调试是无法进行的：</p>
+<p>正常启动链：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">flatkc（内核）</span><br><span class="line">    -&gt; 校验/解密 rootfs.gz</span><br><span class="line">    -&gt; 启动 /bin/init</span><br><span class="line">    -&gt; init 检查文件完整性</span><br><span class="line">    -&gt; IMA / appraise 检查二进制 <span class="built_in">hash</span>/签名</span><br><span class="line">    -&gt; 失败则 do_halt 重启</span><br></pre></td></tr></table></figure>
+
+<p>我们后续会修改以下文件：rootfs.gz、&#x2F;bin&#x2F;init、&#x2F;bin&#x2F;busybox、&#x2F;bin&#x2F;gdbserver、libosapi.so</p>
+<p>这些一改，校验必然失败。所以要在内核里把校验函数 patch 掉。</p>
+<p>因此 patch 内核本质上是拆掉启动信任链</p>
+<p>具体拆的是：rootfs 签名&#x2F;解密检查、IMA 检查、appraise 检查、失败重启逻辑</p>
+<p>使得修改改过的 rootfs、init、busybox、gdbserver、libosapi 能启动，当然这是后话。</p>
+<p>[&gt;] v7.2.2 的 flatkc 的内核和 v7.0.12 版本差异蛮小的</p>
+<p>[&gt;] 最终完成 patch 后把关键过程放在 <code>~/Desktop/fortigate722/kernel_patch/kernel_patch.md</code></p>
+<h6 id="内核-patch-检测："><a href="#内核-patch-检测：" class="headerlink" title="内核 patch 检测："></a>内核 patch 检测：</h6><p>那么在内核 patch 完成之后，可以检查如下两个问题：</p>
+<ol>
+<li>是否完全patch成功了</li>
+<li>是否污染了其他环境</li>
+</ol>
+<h4 id="patch-bin-init"><a href="#patch-bin-init" class="headerlink" title="patch &#x2F;bin&#x2F;init"></a>patch &#x2F;bin&#x2F;init</h4><p>内核 patch 只拆掉了内核层的检查，&#x2F;bin&#x2F;init 自己还有一层检查。</p>
+<p>内核 patch 之后，内核就不拦 rootfs.gz 了，但 &#x2F;bin&#x2F;init 起来后还会检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">/bin/init</span><br><span class="line">libosapi.so</span><br><span class="line">/bin/busybox</span><br><span class="line">/bin/gdbserver</span><br></pre></td></tr></table></figure>
+
+<p>以及其他改过的文件，这些一改，&#x2F;bin&#x2F;init 的检查就会失败，因此我们还需要去 patch 掉 &#x2F;bin&#x2F;init 中完整性校验逻辑： 直接将 do_halt 的第一条指令改为 ret，跳过这个函数，那么就会造成即使完整性检查失败但依旧直接返回，&#x2F;bin&#x2F;init 会继续往下走，最终能到 login</p>
+<p>这样就算校验失败也不会导致系统重启。</p>
+<h4 id="植入后门"><a href="#植入后门" class="headerlink" title="植入后门"></a>植入后门</h4><p>向系统添加 busybox 和 sh，再将 smartctl 替换成启动 shell 的脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">#!/bin/sh</span><br><span class="line"></span><br><span class="line">/bin/busybox sh -i</span><br></pre></td></tr></table></figure>
+
+<p>重新打包 rootfs.gz，替换掉原文件。</p>
+<h4 id="第一次验证："><a href="#第一次验证：" class="headerlink" title="第一次验证："></a>第一次验证：</h4><p>完成以下任务之后可以用 patch 过的附件替换掉原附件，然后打开虚拟机进行验证：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/001.png"></p>
+<p>直接登录，说明登录验证通过。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">get system status</span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/002.png"></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Version: FortiGate-VM64 v7.2.2,build1255,220930(GA.F)</span><br><span class="line">Serial-Number: FGVMEVUO_68J5JC2</span><br><span class="line">VM Resources: 1 CPU/1 allowed</span><br><span class="line">License Status: Invalid</span><br></pre></td></tr></table></figure>
+
+<p>这里说明证书没有认证通过，当然前面我们也没有破解证书，License 和这个也没什么关联，不影响。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">diagnose hardware smatctl  <span class="comment"># 进入 busybox root shell</span></span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/003.png"></p>
+<p>成功的，说明我们 BusyBox 也打包成功了。</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/004.png"></p>
+<p>事实上呢，没有 gdbserver</p>
+<h4 id="添加-gdbserver："><a href="#添加-gdbserver：" class="headerlink" title="添加 gdbserver："></a>添加 gdbserver：</h4><p>我们想要动态调试，必须还需要 gdb，那么我们接下来需要把 gdbserver 打包到 BusyBox 并重新 patch</p>
+<p>由于虚拟机总是关不上，也没去仔细看是什么原因，我的解决方法比较暴力，在 cmd 窗口控制 vm 强制关闭</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="string">&quot;E:\VMware\vmware2\vmrun.exe&quot;</span> -T ws stop <span class="string">&quot;E:\fortigate722\FGT_VM64-v7.2.2-patched\fortigate722.vmx&quot;</span> hard </span><br></pre></td></tr></table></figure>
+
+<p>然后下载一个 gdbserver，把他放到 &#x2F;bin 目录下即可，这里就不验证了，怪麻烦的。</p>
+<h4 id="lincensed-认证："><a href="#lincensed-认证：" class="headerlink" title="lincensed 认证："></a>lincensed 认证：</h4><p>lincesed 认证网上有不少教程的，这里不详细说了，直接 ai 代劳即可，破解之后再次登录：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">get system status</span><br></pre></td></tr></table></figure>
+
+<p>这几行就会显示成功，VM Resourse 也会显示：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Serial-Number: FGVM320000000000</span><br><span class="line">VM Resources: 1 CPU/32 allowed</span><br><span class="line">License Status: Valid </span><br></pre></td></tr></table></figure>
+
+<p>我们现在可以使用 32 vCPU，但是这里我们一个就可以了，之前打堆喷的时候默认喷 32 个，没绷住。</p>
+<h4 id="第二次验证："><a href="#第二次验证：" class="headerlink" title="第二次验证："></a>第二次验证：</h4><p>验证的时候重新登录，发现他会让重新设置 admin 和密码，那么重新设置就可以了：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/005.png"></p>
+<p>顺便看看 gdbserver：没问题：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/006.png"></p>
+<h4 id="配置-IP："><a href="#配置-IP：" class="headerlink" title="配置 IP："></a>配置 IP：</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">get system interface physical        <span class="comment"># 查看物理接口底层连接状态与基本网络信息</span></span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/007.png"></p>
+<p>这里状态默认配置好了，以及 status：up ，没什么问题</p>
+<h4 id="登录："><a href="#登录：" class="headerlink" title="登录："></a>登录：</h4><!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/008.png"></p>
+<p>然后登录后有一些弹窗设置默认配置什么的，就一直 later-&gt;later 就可以了，那个自动升级的要关掉，不然 lincense 会随着飞塔版本升级而失效，漏洞什么的也没了。</p>
+<p>成功配置好的界面就是这个样子的：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/009.png"></p>
+<h4 id="配置-SSLVPN："><a href="#配置-SSLVPN：" class="headerlink" title="配置 SSLVPN："></a>配置 SSLVPN：</h4><p><font style="color:rgb(15, 17, 21);">飞塔 SSLVPN 是 Fortinet（飞塔）FortiGate 防火墙上提供的一种远程接入技术，利用 SSL&#x2F;TLS 协议为远程用户建立加密连接，使其能安全地访问企业内网资源。</font></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">show vpn ssl settings</span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/010.png"></p>
+<p>SSL-VPN 是默认开启的，但是我们需要做一些配置：<br>额……为什么这个还有次数限制啊，我记得之前都没有啊，还有为什么密码会不对啊……ke</p>
+<p>就是啊，为啥密码不对了啊。。。。。。这你问我？重新设置吧：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/011.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/012.png"></p>
+<p>都没什么问题，那接下来继续：</p>
+<p>SSL-VPN Settings：检查一下默认配置：</p>
+<p>如果 port1 的 allowaccess 里有 https，管理 GUI 默认占 443，因此把 443 改为 10443</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/013.png"></p>
+<p>配置：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/014.png"></p>
+<p>然后来到 Policy&amp;Objects -&gt; Firewall Policy -&gt; New Policy：配置如下：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/015.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/016.png"></p>
+<p>然后访问 ip:10443，如果显示以下页面，则配置成功：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/fortigate-lab/017.png"></p>
+<p>那么至此，基础的调试环境已经配置完毕了。蛮麻烦的，配置了两三个小时差不多。</p>
+<hr>
+<p>参考资料：</p>
+<!-- 这是一个链接，标题为：https://cn-sec.com/archives/4398722.html#google_vignette -->
+<p><a target="_blank" rel="noopener" href="https://cn-sec.com/archives/4398722.html#google_vignette">https://cn-sec.com/archives/4398722.html#google_vignette</a></p>
+<!-- 这是一个链接，标题为：https://wzt.ac.cn/2024/04/02/fortigate_debug_env2/#%E6%A4%8D%E5%85%A5%E5%90%8E%E9%97%A8 -->
+<p><a target="_blank" rel="noopener" href="https://wzt.ac.cn/2024/04/02/fortigate_debug_env2/#%E6%A4%8D%E5%85%A5%E5%90%8E%E9%97%A8">https://wzt.ac.cn/2024/04/02/fortigate_debug_env2&#x2F;#%E6%A4%8D%E5%85%A5%E5%90%8E%E9%97%A8</a></p>
+
+    </div>
+    <footer class="article-footer">
+        <a class="article-category-link" href="/HFTTC.github.io/categories/Notes/" title="Notes" data-aos="zoom-in">Notes</a>
+
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+      <div class="article-nav-link-wrap left">
+          <img data-src="/HFTTC.github.io/images/iot/covers/fortigate-cve-2024-21762.jpg" data-sizes="auto" alt="Fortigate CVE-2024-21762 漏洞分析" class="lazyload">
+        <a href="/HFTTC.github.io/2026/12/08/fortigate-cve-2024-21762/" aria-label="前一篇: Fortigate CVE-2024-21762 漏洞分析" title="前一篇: Fortigate CVE-2024-21762 漏洞分析"></a>
+        <div class="article-nav-caption">前一篇</div>
+        <h3 class="article-nav-title">
+            Fortigate CVE-2024-21762 漏洞分析
+        </h3>
+      </div>
+    <div class="article-nav-link-wrap right">
+        <img data-src="/HFTTC.github.io/images/iot/covers/vivotek-cc8160-content-length.jpg" data-sizes="auto" alt="Vivotek 摄像头 HTTP 缓冲区溢出漏洞" class="lazyload">
+      <a href="/HFTTC.github.io/2026/09/29/Vivotek%20%E6%91%84%E5%83%8F%E5%A4%B4%20HTTP%20%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA%E6%BC%8F%E6%B4%9E/" aria-label="后一篇: Vivotek 摄像头 HTTP 缓冲区溢出漏洞"  title="后一篇: Vivotek 摄像头 HTTP 缓冲区溢出漏洞"></a>
+      <div class="article-nav-caption">后一篇</div>
+      <h3 class="article-nav-title">
+          Vivotek 摄像头 HTTP 缓冲区溢出漏洞
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+  <section id="comments" data-aos="fade-up">
+    <div class="comment-header">
+        
+      <h2 class="comment-title">说些什么吧！</h2>
+      <div class="comment-selector">
+        <div class="comment-selector-wrap">
+            <div class="selector-item" data-selector="utterances">
+              <span>utterances</span>
+            </div>
+        </div>
+      </div>
+    </div>
+    <div class="comment-content">
+          <div class="comment utterances-comment" data-aos="fade-up"
+            id="utterances-comment">
+          </div>
+    </div>
+  </section>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      HFTTC
+    </div>
+      <div>
+        基于&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        326.6k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        26:41
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">总访问量&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">总访客量&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">文章目录</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#Fortigate-%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%EF%BC%9A"><span class="toc-number">1.</span> <span class="toc-text">Fortigate 环境搭建：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%8C%85%EF%BC%9A"><span class="toc-number">1.1.</span> <span class="toc-text">解包：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Patch-%E5%86%85%E6%A0%B8%EF%BC%9A"><span class="toc-number">1.2.</span> <span class="toc-text">Patch 内核：</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#%E5%86%85%E6%A0%B8-patch-%E6%A3%80%E6%B5%8B%EF%BC%9A"><span class="toc-number">1.2.1.</span> <span class="toc-text">内核 patch 检测：</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#patch-bin-init"><span class="toc-number">1.3.</span> <span class="toc-text">patch &#x2F;bin&#x2F;init</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A4%8D%E5%85%A5%E5%90%8E%E9%97%A8"><span class="toc-number">1.4.</span> <span class="toc-text">植入后门</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AC%A1%E9%AA%8C%E8%AF%81%EF%BC%9A"><span class="toc-number">1.5.</span> <span class="toc-text">第一次验证：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0-gdbserver%EF%BC%9A"><span class="toc-number">1.6.</span> <span class="toc-text">添加 gdbserver：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#lincensed-%E8%AE%A4%E8%AF%81%EF%BC%9A"><span class="toc-number">1.7.</span> <span class="toc-text">lincensed 认证：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AC%A1%E9%AA%8C%E8%AF%81%EF%BC%9A"><span class="toc-number">1.8.</span> <span class="toc-text">第二次验证：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-IP%EF%BC%9A"><span class="toc-number">1.9.</span> <span class="toc-text">配置 IP：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%99%BB%E5%BD%95%EF%BC%9A"><span class="toc-number">1.10.</span> <span class="toc-text">登录：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-SSLVPN%EF%BC%9A"><span class="toc-number">1.11.</span> <span class="toc-text">配置 SSLVPN：</span></a></li></ol></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/HFTTC.github.io/avatar/head.jpg" data-sizes="auto" alt="HFTTC" class="lazyload">
+  <div class="sidebar-author-name">HFTTC</div>
+  <div class="sidebar-description">心之所向，无问西东</div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>文章</div>
+    <div class="sidebar-state-number">163</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+    <div class="icon-github sidebar-social-icon">
+      <a href=https://github.com/IDCM-svg itemprop="url" target="_blank" aria-label="github" rel="noopener nofollow noreferrer"></a>
+    </div>
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/" aria-label="首页"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">首页</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/catalog" aria-label="目录"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">目录</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/notice" aria-label="公告"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">公告</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/friend" aria-label="友链"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">友链</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/archives" aria-label="归档"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">归档</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/about" aria-label="关于"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">关于</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+      <div class="site-search">
+        <div class="reimu-popup popup">
+          <div class="reimu-search">
+            <div class="reimu-search-input-icon"></div>
+            <div id="reimu-search-input"></div>
+            <div class="popup-btn-close"></div>
+          </div>
+          <div class="reimu-results">
+            <div id="reimu-stats"></div>
+            <div id="reimu-hits"></div>
+            <div id="reimu-pagination" class="reimu-pagination"></div>
+          </div>
+          <img class="reimu-bg" src="/HFTTC.github.io/images/reimu.png" loading="lazy" decoding="async" fetchpriority="low"/>
+        </div>
+      </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="/HFTTC.github.io/js/lazyload-local.js"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/HFTTC.github.io/js/script.js"></script>
+
+<script>
+  window.__REIMU_MASCOT_SRC__ = '/HFTTC.github.io/images/reimu.png';
+  window.__REIMU_TAICHI_SRC__ = '/HFTTC.github.io/images/taichi.png';
+  window.__REIMU_ROOT__ = '/HFTTC.github.io/';
+  window.__REIMU_ACHIEVEMENTS__ = {"total":163,"categories":[{"key":"catalog","title":"知识总目录","total":163,"paths":["2026/08/29/CVE-2018-5767(Tenda AC15 15.03.1.16_multi)","2026/05/23/Alloc_to_Stack&ArbitaryAlloc","2026/05/23/Heap与Bins命令","2026/05/23/FastbinDOUBLEFREE","2026/05/23/HouseOfRabbit","2026/05/23/IO_FILE结构分析","2026/05/23/IO_FILE之FSOP链","2026/05/23/One-gadgets","2026/06/19/PHP-PWN d3ctf2024-pwnshell","2026/07/26/PWN-新生基础知识-1","2026/06/19/Pwn.college-Kernel-1-6","2026/08/05/PWN-新生基础知识-2","2026/06/19/SCTF2026 slang","2026/08/27/PWN-新生基础知识-3","2026/05/23/SSPLeak_libc2.27","2026/05/23/SetContentShellcode","2026/05/23/Shellcode利用原理及方法","2026/05/23/SetContentORWlibc-2.27","2026/05/23/TcachebinAttack基本介绍","2026/05/23/TcachePoisoning","2026/05/23/Tcachedup","2026/05/23/UnSortedbin_leak_libc_base","2026/09/29/Vivotek 摄像头 HTTP 缓冲区溢出漏洞","2026/06/09/[2024CISCN 初赛]ez_heap","2026/05/23/VMpwn","2026/06/09/[CISCN 2023] 烧烤摊儿","2026/06/09/[CISCN 2022 华东北]bigduck-2.33双打法","2026/05/23/fastbin错位伪造","2026/06/09/[CISCN 2023]StrangeTalkBot","2026/08/05/l3akctf2026","2026/05/23/libc_start_main","2026/05/23/main_arena结构","2026/08/05/lexington-informatics-tournament-ctf-2026","2026/05/23/realloc_hook劫持篡改gadgets","2026/08/05/nepctf-2026-pwn","2026/05/23/ret2textret2syscallret2libc","2026/06/19/ret2usr_smep绕过_kpti绕过 QWB2018-core","2026/05/23/一些常用函数的调用总结","2026/05/23/两种方法计算main_arena和environ之间的偏移","2026/05/23/内存空间的开辟与释放","2026/05/23/什么是Fork","2026/05/23/关于是否进行栈对齐的分析","2026/05/23/对于got和hook的讨论","2026/05/23/堆利用的总结--_","2026/05/23/堆利用_glibc内存管理","2026/05/23/可见字符shellcode","2026/05/23/栈保护全开的攻击手法(例)","2026/05/23/对于send和sendline的思考","2026/08/26/第九届宁波市网络安全&西湖论剑pwn-2026","2026/08/17/湾区杯2025-pwn","2026/05/23/特殊的栈溢出-整数溢出","2026/09/26/简单的MySQL注入","2026/05/23/绕过防御之击败PIE保护","2026/05/23/绕过防御之击败canary保护","2026/08/27/网鼎杯2024半决赛pwn","2026/08/12/西湖论剑 2025-pwn","2026/07/14/记一道朋友给的练习题","2026/08/10/黄鹤杯2026-pwn","2026/05/23/ARM-PWN/ROPEmporiumARMx32","2026/05/23/ARM-PWN/Shanghai2018_baby_arm","2026/05/23/C++PWN/[长城杯2024]novel1","2026/05/23/C++PWN/index","2026/05/23/ARM-PWN/index","2026/05/23/ChunkExtend&Overlapping/Overlap2.23libc例题","2026/05/23/C++PWN/[长城杯2024]anote","2026/05/23/ChunkExtend&Overlapping/index","2026/05/23/GO-PWN/[CISCN2023]shellwego","2026/05/23/HouseOfBotcake/index","2026/05/23/HouseOfBotcake/[CISCN2022]华东北赛区blueNSS","2026/05/23/HouseOfBanana/CTFSHOW_元旦水友杯_2024_Heap_Harmony_Festivity","2026/05/23/HouseOfCat/index","2026/05/23/GO-PWN/[CISCN2024]gostack","2026/05/23/HouseOfEinherjar/index","2026/05/23/HouseOfBanana/index","2026/05/23/HouseOfCat/[强网杯2022]HouseofCat","2026/05/23/HouseOfEinherjar/CTFHubHouseofEinherjar","2026/05/23/HouseOfEmma/index","2026/05/23/HouseOfForce（topchunk）/HouseOfForce例题","2026/05/23/HouseOfEmma/[湖湘杯2021]house_of_emma","2026/05/23/HouseOfForce（topchunk）/index","2026/05/23/HouseOfKiwi/index","2026/05/23/HouseOfMuney/[CISCN2023]muney","2026/05/23/HouseofApple2libc-2.35/index","2026/05/23/HouseofApple2libc-2.35/LitCTF2024heap-2.35","2026/05/23/HouseOfMuney/index","2026/05/23/HouseOfKiwi/nepctf-2021NULL_FXCK","2026/05/23/House_of_Spirit（FastbinAttack）/libc-2.35","2026/05/23/House_of_Spirit（FastbinAttack）/LCTF_2016Pwn200","2026/05/23/HouseofOrangeglibc-2.23/houseoforange_hitcon_2016","2026/05/23/House_of_Spirit（FastbinAttack）/index","2026/05/23/HouseofOrangeglibc-2.23/index","2026/05/23/HouseofRoman/de1ctf_2019_weapon","2026/05/23/HouseofRoman/index","2026/05/23/IO_2_1_stdout泄露libc/index","2026/05/23/KernelPWN/index","2026/05/23/HouseofRoman/npuctf_2020_bad_guy","2026/05/23/IO_2_1_stdout泄露libc/[2021长城杯]K1ng_in_h3Ap_I","2026/05/23/KernelPWN/[CISCN2017]kernel-babydriver","2026/06/09/LLVM-PWN/LLVM-PWN环境搭建与gdb调试","2026/05/23/LargebinAttack/index","2026/05/23/KernelPWN/初识KernelPWN","2026/06/09/LLVM-PWN/CISCN-2021 satool","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-NULLTcachebin","2026/05/23/LargebinAttack/0ctf_2018_heapstorm2","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-ONE例题分析","2026/05/23/PolarisCTF_2026_WEBPWN/httpd","2026/05/23/PolarisCTF_2026_WEBPWN/index","2026/05/23/SROP利用技巧/SROP链利用","2026/05/23/Off-By-One漏洞原理及利用/index","2026/05/23/SROP利用技巧/ORW+栈迁移SROP","2026/05/23/PolarisCTF_2026_WEBPWN/mini-mqtt","2026/05/23/SROP利用技巧/index","2026/05/23/Protobuf脱壳二进制/[CISCN2024]ez_buf","2026/05/23/SROP利用技巧/栈迁移SROP","2026/05/23/SeccompOrw读写权限漏洞利用/index","2026/05/23/Protobuf脱壳二进制/index","2026/05/23/SmallbinAttack/index","2026/05/23/SeccompOrw读写权限漏洞利用/pwnable.tworw例题","2026/05/23/Tcache_perthread_corruption/index","2026/05/23/SmallbinAttack/HouseOfLore","2026/05/23/SeccompOrw读写权限漏洞利用/[SWPUCTF2024秋季新生赛]不可名状的东西","2026/05/23/UAF_useafterfree/UseAfterFree例题分析","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/index","2026/05/23/Tcache_perthread_corruption/[CISCN2021初赛]lonelywolf","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/Unlink例题分析","2026/05/23/UAF_useafterfree/index","2026/05/23/UnsortedbinAttack基本介绍/index","2026/05/23/WEB-PWN/index","2026/05/23/UnsortedbinAttack基本介绍/UnSortedbinAttack例题分析","2026/06/01/WEB-PWN/[CISCN 2026初赛]minihttpd(47解)","2026/05/23/WEB-PWN/[GHCTF2025]FruitNinja","2026/05/23/environ利用/index","2026/05/23/glibc-2.35新增保护机制/glibc-2.32malloc()_unalignedtcachechunkdetected","2026/05/23/environ利用/SSPLeak&Fork","2026/05/23/malloc_stateHijacking劫持/index","2026/05/23/glibc-2.35新增保护机制/[ISCC2024]chaos_plus(堆栈结合)","2026/05/23/glibc-2.35新增保护机制/index","2026/05/23/ret2csucsu链利用/[SWPUCTF2024秋季新生赛]出题人你到底干了什么？","2026/05/23/malloc_stateHijacking劫持/[ISCC2024]shopping多线程堆libc-2.31","2026/05/23/ret2csucsu链利用/index","2026/05/23/条件竞争漏洞/[NISACTF2022]shop_pwn","2026/05/23/条件竞争漏洞/[NepCTF2025]time多线程栈","2026/05/23/栈迁移/栈迁移利用方法分析","2026/05/23/条件竞争漏洞/index","2026/05/23/格式化字符串利用方式/axb_2019_fmt64(格式化单字节修改--_x00截断）","2026/05/23/栈迁移/[HDCTF2023]Makewish","2026/05/23/格式化字符串利用方式/fmtstr__[HDCTF2023]Minions","2026/05/23/格式化字符串利用方式/index","2026/05/23/简单栈溢出ret2text/ret2text的深入分析","2026/05/23/栈迁移/index","2026/05/23/简单栈溢出ret2text/index","2026/12/08/cisco-rv340-rce","2026/12/08/ai-cli-agent-workflow","2026/12/08/fortigate-cve-2024-21762","2026/12/08/aflplusplus","2026/12/08/fortigate-lab","2026/12/08/house-of-basic-heap","2026/12/08/ollvm","2026/12/08/ret2dir-minilctf-2022","2026/12/08/iofile-heap-arsenal","2026/12/08/libc-base-tricks","2026/12/08/sudo-cve-2021-3156","2026/12/08/unicorn"]},{"key":"pwn","title":"pwn知识集结","total":112,"paths":["2026/12/08/iofile-heap-arsenal","2026/12/08/house-of-basic-heap","2026/12/08/libc-base-tricks","2026/05/23/简单栈溢出ret2text/index","2026/05/23/简单栈溢出ret2text/ret2text的深入分析","2026/05/23/Shellcode利用原理及方法","2026/05/23/可见字符shellcode","2026/05/23/ret2textret2syscallret2libc","2026/05/23/关于是否进行栈对齐的分析","2026/05/23/对于send和sendline的思考","2026/05/23/绕过防御之击败canary保护","2026/05/23/绕过防御之击败PIE保护","2026/05/23/格式化字符串利用方式/index","2026/05/23/格式化字符串利用方式/axb_2019_fmt64(格式化单字节修改--_x00截断）","2026/05/23/格式化字符串利用方式/fmtstr__[HDCTF2023]Minions","2026/05/23/特殊的栈溢出-整数溢出","2026/05/23/栈保护全开的攻击手法(例)","2026/05/23/One-gadgets","2026/05/23/栈迁移/index","2026/05/23/栈迁移/栈迁移利用方法分析","2026/05/23/栈迁移/[HDCTF2023]Makewish","2026/05/23/ret2csucsu链利用/index","2026/05/23/ret2csucsu链利用/[SWPUCTF2024秋季新生赛]出题人你到底干了什么？","2026/05/23/一些常用函数的调用总结","2026/05/23/SeccompOrw读写权限漏洞利用/index","2026/05/23/SeccompOrw读写权限漏洞利用/pwnable.tworw例题","2026/05/23/SeccompOrw读写权限漏洞利用/[SWPUCTF2024秋季新生赛]不可名状的东西","2026/05/23/什么是Fork","2026/05/23/SSPLeak_libc2.27","2026/05/23/environ利用/index","2026/05/23/environ利用/SSPLeak&Fork","2026/05/23/libc_start_main","2026/05/23/SROP利用技巧/index","2026/05/23/SROP利用技巧/SROP链利用","2026/05/23/SROP利用技巧/栈迁移SROP","2026/05/23/SROP利用技巧/ORW+栈迁移SROP","2026/05/23/条件竞争漏洞/index","2026/05/23/条件竞争漏洞/[NepCTF2025]time多线程栈","2026/05/23/条件竞争漏洞/[NISACTF2022]shop_pwn","2026/05/23/堆利用的总结--_","2026/05/23/堆利用_glibc内存管理","2026/05/23/内存空间的开辟与释放","2026/05/23/UAF_useafterfree/index","2026/05/23/UAF_useafterfree/UseAfterFree例题分析","2026/05/23/FastbinDOUBLEFREE","2026/05/23/fastbin错位伪造","2026/05/23/Off-By-One漏洞原理及利用/index","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-ONE例题分析","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-NULLTcachebin","2026/05/23/对于got和hook的讨论","2026/05/23/Heap与Bins命令","2026/05/23/ChunkExtend&Overlapping/index","2026/05/23/ChunkExtend&Overlapping/Overlap2.23libc例题","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/index","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/Unlink例题分析","2026/05/23/House_of_Spirit（FastbinAttack）/index","2026/05/23/House_of_Spirit（FastbinAttack）/LCTF_2016Pwn200","2026/05/23/House_of_Spirit（FastbinAttack）/libc-2.35","2026/05/23/Alloc_to_Stack&ArbitaryAlloc","2026/05/23/HouseOfForce（topchunk）/index","2026/05/23/HouseOfForce（topchunk）/HouseOfForce例题","2026/05/23/UnsortedbinAttack基本介绍/index","2026/05/23/UnsortedbinAttack基本介绍/UnSortedbinAttack例题分析","2026/05/23/UnSortedbin_leak_libc_base","2026/05/23/main_arena结构","2026/05/23/SmallbinAttack/index","2026/05/23/SmallbinAttack/HouseOfLore","2026/05/23/LargebinAttack/index","2026/05/23/LargebinAttack/0ctf_2018_heapstorm2","2026/05/23/IO_FILE结构分析","2026/05/23/IO_FILE之FSOP链","2026/05/23/HouseofOrangeglibc-2.23/index","2026/05/23/HouseofOrangeglibc-2.23/houseoforange_hitcon_2016","2026/05/23/TcachebinAttack基本介绍","2026/05/23/Tcachedup","2026/05/23/TcachePoisoning","2026/05/23/Tcache_perthread_corruption/index","2026/05/23/Tcache_perthread_corruption/[CISCN2021初赛]lonelywolf","2026/05/23/glibc-2.35新增保护机制/index","2026/05/23/glibc-2.35新增保护机制/[ISCC2024]chaos_plus(堆栈结合)","2026/05/23/glibc-2.35新增保护机制/glibc-2.32malloc()_unalignedtcachechunkdetected","2026/05/23/两种方法计算main_arena和environ之间的偏移","2026/05/23/realloc_hook劫持篡改gadgets","2026/05/23/HouseofApple2libc-2.35/index","2026/05/23/HouseofApple2libc-2.35/LitCTF2024heap-2.35","2026/05/23/IO_2_1_stdout泄露libc/index","2026/05/23/IO_2_1_stdout泄露libc/[2021长城杯]K1ng_in_h3Ap_I","2026/05/23/HouseofRoman/index","2026/05/23/HouseofRoman/npuctf_2020_bad_guy","2026/05/23/HouseofRoman/de1ctf_2019_weapon","2026/05/23/malloc_stateHijacking劫持/index","2026/05/23/malloc_stateHijacking劫持/[ISCC2024]shopping多线程堆libc-2.31","2026/05/23/SetContentShellcode","2026/05/23/SetContentORWlibc-2.27","2026/06/09/[CISCN 2022 华东北]bigduck-2.33双打法","2026/05/23/HouseOfRabbit","2026/05/23/HouseOfEinherjar/index","2026/05/23/HouseOfEinherjar/CTFHubHouseofEinherjar","2026/05/23/HouseOfBotcake/index","2026/05/23/HouseOfBotcake/[CISCN2022]华东北赛区blueNSS","2026/05/23/HouseOfBanana/index","2026/05/23/HouseOfBanana/CTFSHOW_元旦水友杯_2024_Heap_Harmony_Festivity","2026/05/23/HouseOfKiwi/index","2026/05/23/HouseOfKiwi/nepctf-2021NULL_FXCK","2026/05/23/HouseOfCat/index","2026/05/23/HouseOfCat/[强网杯2022]HouseofCat","2026/05/23/HouseOfEmma/index","2026/05/23/HouseOfEmma/[湖湘杯2021]house_of_emma","2026/05/23/HouseOfMuney/index","2026/05/23/HouseOfMuney/[CISCN2023]muney","2026/06/19/PHP-PWN d3ctf2024-pwnshell","2026/05/23/VMpwn"]},{"key":"iot","title":"IOT","total":10,"paths":["2026/12/08/sudo-cve-2021-3156","2026/12/08/aflplusplus","2026/12/08/cisco-rv340-rce","2026/12/08/fortigate-cve-2024-21762","2026/12/08/fortigate-lab","2026/09/29/Vivotek 摄像头 HTTP 缓冲区溢出漏洞","2026/08/29/CVE-2018-5767(Tenda AC15 15.03.1.16_multi)","2026/08/17/湾区杯2025-pwn","2026/05/23/ARM-PWN/ROPEmporiumARMx32","2026/05/23/ARM-PWN/Shanghai2018_baby_arm"]},{"key":"kernel","title":"Kernel","total":6,"paths":["2026/12/08/ret2dir-minilctf-2022","2026/05/23/KernelPWN/index","2026/05/23/KernelPWN/初识KernelPWN","2026/05/23/KernelPWN/[CISCN2017]kernel-babydriver","2026/06/19/Pwn.college-Kernel-1-6","2026/06/19/ret2usr_smep绕过_kpti绕过 QWB2018-core"]},{"key":"ai","title":"AI","total":1,"paths":["2026/12/08/ai-cli-agent-workflow"]},{"key":"android","title":"安卓逆向","total":2,"paths":["2026/12/08/unicorn","2026/12/08/ollvm"]},{"key":"intranet","title":"内网渗透","total":0,"paths":[]}]};
+</script>
+
+<script src="/HFTTC.github.io/js/delight.js"></script>
+
+
+  
+<script src="/HFTTC.github.io/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/HFTTC.github.io/js/pjax_script.js" data-pjax></script>
+
+
+  
+<script src="/HFTTC.github.io/js/generator_search.js" defer></script>
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "HFTTC",
+          title: "Fortigate 环境搭建与漏洞复现",
+          url: "https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/fortigate-lab/",
+          excerpt: "",
+          description: "",
+          stripContent: "Fortigate 环境搭建：Fortigate 环境搭建主要以 7.2.2 为例，去复现 CVE-2023-27997、2022-42475、2024-21762 解包：首先拿到 7.2.2 版本的 fortigate722\FGT_VM64-v7.2.2.F-build1255-FORTINET.out.ovf 虚拟机 进行解包： 12345678910111213141516171819202122232425~/Desktop/fortigate722/                 ",
+          date: "Tue Dec 08 2026 01:55:35 GMT+0800",
+          updated: "Tue Dec 08 2026 02:50:31 GMT+0800",
+          cover: "/HFTTC.github.io/images/iot/covers/fortigate-lab.jpg",
+        };
+      </script>
+        
+<script src="/HFTTC.github.io/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/HFTTC.github.io/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+<script data-pjax>
+  var loadScript = (src, integrity) => {
+    const script = document.createElement('script');
+    script.src = src;
+    if (integrity) script.integrity = integrity;
+    script.crossOrigin = 'anonymous';
+    return script;
+  };
+
+  var commentConfigKeys = ["utterances"];
+  var commentConfig = {
+    utterances: {
+      enable: true,
+      load: () => {
+        const container = document.querySelector('.utterances-comment'); 
+        if (!container) return;
+        container.style.display = 'block';
+
+        let theme = 'auto';
+        const parsedTheme = theme === 'auto' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'github-dark' : 'github-light') : theme;
+
+        // 创建 utterances 脚本
+        const script = document.createElement('script');
+        script.src = 'https://utteranc.es/client.js';
+        script.setAttribute('repo', 'IDCM-svg/HFTTC.github.io');
+        script.setAttribute('issue-term', 'pathname');
+        script.setAttribute('theme', parsedTheme);
+        script.setAttribute('crossorigin', 'anonymous');
+        script.async = true;
+
+        // 清空容器（防止重复加载）并插入脚本
+        container.innerHTML = '';
+        container.appendChild(script);
+        if (theme === 'auto') {
+          const themeHandler = (e) => {
+            const iframe = container.querySelector('iframe.utterances-frame');
+            if (!iframe || !iframe.contentWindow) {
+              document.body.removeEventListener('reimu:theme-set', themeHandler);
+              return;
+            }
+            iframe.contentWindow.postMessage({ type: 'set-theme', theme: e.detail.isDark ? 'github-dark' : 'github-light' }, 'https://utteranc.es');
+          };
+          document.body.addEventListener('reimu:theme-set', themeHandler);
+        }
+      }
+    },
+  }
+  commentConfig.enable = commentConfigKeys.some(key => commentConfig[key].enable);
+
+  var defaultComment = '';
+  if (commentConfig.enable) {
+    // 1. 首先检查localStorage中是否有保存的评论类型
+    var savedCommentType = localStorage.getItem('commentType');
+    
+    // 2. 如果localStorage中有值且对应的评论系统可用，就使用它
+    if (savedCommentType) {
+      if (commentConfig[savedCommentType]?.enable) {
+        defaultComment = savedCommentType;
+      }
+    }
+    
+    // 3. 如果localStorage无效，检查配置的默认评论系统
+    if (!defaultComment) {
+      var configDefault = 'utterances';
+      if (commentConfig[configDefault]?.enable) {
+        defaultComment = configDefault;
+      }
+    }
+    
+    // 4. 如果前两项都无效，按指定顺序找到第一个可用的评论系统
+    if (!defaultComment) {
+      defaultComment = commentConfigKeys.find(sys => commentConfig[sys].enable) || '';
+    }
+  }
+  function loadComments() {
+    if (!commentConfig.enable) return;
+    const loadedComments = {
+      valine: false,
+      waline: false,
+      twikoo: false,
+      gitalk: false,
+      giscus: false,
+      utterances: false,
+      beaudar: false,
+      disqus: false,
+    };
+
+    // 隐藏所有评论容器
+    const hideAllComments = () => {
+      const commentContainers = document.querySelectorAll('.comment');
+      commentContainers.forEach(container => {
+        container.style.display = 'none';
+      });
+    };
+
+    // 按需加载评论系统
+    const loadCommentSystem = (type) => {
+      if (loadedComments[type]) {
+        // 如果已加载，只需显示对应容器
+        document.querySelector(`.${type}-comment`).style.display = 'block';
+        return;
+      }
+
+      // 根据类型加载对应的脚本
+      commentConfig[type]?.load();
+      loadedComments[type] = true;
+    };
+
+    // 评论组件选择器
+    const changeActiveCommentItems = (item) => {
+      const commentItems = document.querySelectorAll('.selector-item');
+      for (let i = 0; i < commentItems.length; i++) {
+        commentItems[i].classList.remove('active');
+      }
+      item.classList.add('active');
+
+      // 获取要加载的评论系统类型
+      const commentType = item.getAttribute('data-selector');
+
+      // 隐藏所有评论系统
+      hideAllComments();
+
+      // 加载选中的评论系统
+      loadCommentSystem(commentType);
+    };
+
+    const commentInit = () => {
+      // 评论组件选择器点击事件
+      const commentItems = document.querySelectorAll('.selector-item');
+      for (let item of commentItems) {
+        item.addEventListener('click', () => {
+          // 保存选择器状态
+          const commentType = item.getAttribute('data-selector');
+          window.localStorage.setItem('commentType', commentType);
+          // 切换选中状态
+          changeActiveCommentItems(item);
+        });
+      }
+
+      // 检查是否需要加载默认评论系统
+      if (defaultComment) {
+        const defaultSelectorItem = document.querySelector(`[data-selector="${defaultComment}"]`);
+        if (!defaultSelectorItem) return;
+        defaultSelectorItem.style.display = 'block';
+        defaultSelectorItem.classList.add('active');
+        loadCommentSystem(defaultComment);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', commentInit);
+    } else {
+      commentInit();
+    }
+  };
+  loadComments();
+</script>
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.3' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    Promise.all([
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        return Promise.all(registrations.map((registration) => registration.unregister()));
+      }),
+      ('caches' in window)
+        ? caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+        : Promise.resolve()
+    ]).then(() => {
+      if (!sessionStorage.getItem('sw-cache-cleared')) {
+        sessionStorage.setItem('sw-cache-cleared', '1');
+        window.location.reload();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>

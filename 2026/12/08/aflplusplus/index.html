@@ -1,0 +1,935 @@
+  <!DOCTYPE html>
+  <html lang="zh-CN"  
+      data-theme-mode="auto"
+  >
+  <head>
+  <meta charset="utf-8">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LMV367JHNS"></script>
+  <script data-pjax>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+    gtag('config', 'G-LMV367JHNS');
+  </script>
+
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"zh-CN":"复制成功 (*^▽^*)"},"fail":{"zh-CN":"复制失败 (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = '本博客所有文章除特别声明外，均采用 BY-NC-SA 许可协议。转载请注明出处！';window.REIMU_CONFIG.anchor_icon = '23';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://idcm-svg.github.io/HFTTC.github.io';window.REIMU_CONFIG.relative = '/HFTTC.github.io/';</script>
+  <title>
+    AFL++ 模糊测试入门与实践 | HFTTC&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/HFTTC.github.io/css/loader.css">
+
+    <meta name="description" content="AFL++模糊测试(Fuzz Testing)作为一种高效的漏洞挖掘技术，已经成为了攻防对抗中的关键武器 AFL++(American Fuzzy Lop++)是经典模糊测试工具 AFL 的增强版，能够在无需深入了解程序内部逻辑的情况下，自动化发现软件中隐藏的缓冲区溢出，内存泄露，逻辑错误等致命漏洞。 AFL++环境搭建：123456789101112131415161718mkdir -p ~&#x2F;">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AFL++ 模糊测试入门与实践">
+<meta property="og:url" content="https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/aflplusplus/index.html">
+<meta property="og:site_name" content="HFTTC&#39;s Blog">
+<meta property="og:description" content="AFL++模糊测试(Fuzz Testing)作为一种高效的漏洞挖掘技术，已经成为了攻防对抗中的关键武器 AFL++(American Fuzzy Lop++)是经典模糊测试工具 AFL 的增强版，能够在无需深入了解程序内部逻辑的情况下，自动化发现软件中隐藏的缓冲区溢出，内存泄露，逻辑错误等致命漏洞。 AFL++环境搭建：123456789101112131415161718mkdir -p ~&#x2F;">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/001.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/002.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/003.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/004.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/005.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/006.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/007.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/008.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/009.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/010.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/011.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/012.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/013.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/014.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/015.png">
+<meta property="article:published_time" content="2026-12-07T17:57:52.000Z">
+<meta property="article:modified_time" content="2026-12-07T18:50:10.111Z">
+<meta property="article:author" content="HFTTC">
+<meta property="article:tag" content="afl">
+<meta property="article:tag" content="fuzz">
+<meta property="article:tag" content="iot">
+<meta property="article:tag" content="漏洞挖掘">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/iot/aflplusplus/001.png">
+    <link rel="canonical" href="https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/aflplusplus/">
+      <meta name="keywords" content="南阳理工学院, 网络安全, 软件安全, 计软, CTF, Pwn, Binary">
+    <link rel="alternate" href="/HFTTC.github.io/atom.xml" title="HFTTC's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/HFTTC.github.io/images/favicon.ico">
+  
+<link rel="stylesheet" href="/HFTTC.github.io/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.2/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AFL++ 模糊测试入门与实践 | HFTTC's Blog","headline":"AFL++ 模糊测试入门与实践","description":"心之所向，无问西东","url":"https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/aflplusplus/","inLanguage":"zh-CN"}</script>
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">少女祈祷中...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">首页</span>
+          </a>
+          <div class="main-nav-dropdown-wrap">
+            <a class="main-nav-link-wrap" href="/HFTTC.github.io/catalog" aria-haspopup="true">
+                <div class="main-nav-icon icon rotate">
+                    &#xe62b;
+                </div>
+              <span class="main-nav-link">目录</span>
+            </a>
+            <div class="main-nav-dropdown-menu" role="menu">
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/catalog/" role="menuitem">知识总目录</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/pwn/" role="menuitem">pwn知识集结</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/iot/" role="menuitem">IOT</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/kernel/" role="menuitem">Kernel</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/ai/" role="menuitem">AI</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/android/" role="menuitem">安卓逆向</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/intranet/" role="menuitem">内网渗透</a>
+            </div>
+          </div>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/notice">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">公告</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/friend">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">友链</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/archives">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">归档</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/about">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">关于</span>
+          </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/HFTTC.github.io/atom.xml" title="RSS 订阅" aria-label="RSS 订阅" target="_blank"></a>
+      <a id="nav-search-btn" class="nav-icon popup-trigger" title="搜索" aria-label="搜索"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+    <picture></picture>
+    <img  fetchpriority="high" src="/HFTTC.github.io/images/iot/covers/aflplusplus.jpg" alt="AFL++ 模糊测试入门与实践">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">AFL++ 模糊测试入门与实践</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">文章目录</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#AFL"><span class="toc-number">1.</span> <span class="toc-text">AFL++</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AFL-%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%EF%BC%9A"><span class="toc-number">2.</span> <span class="toc-text">AFL++环境搭建：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fuzz-test1%EF%BC%9A"><span class="toc-number">3.</span> <span class="toc-text">Fuzz-test1：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A8%A1%E7%B3%8A%E6%B5%8B%E8%AF%95%E7%9A%84%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C%EF%BC%9A"><span class="toc-number">3.1.</span> <span class="toc-text">模糊测试的准备工作：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E6%8C%96%E5%87%BA%E7%9A%84%E6%BC%8F%E6%B4%9E%EF%BC%9A"><span class="toc-number">3.2.</span> <span class="toc-text">验证挖出的漏洞：</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AFL-%E7%9A%84%E6%BC%8F%E6%B4%9E%E6%8C%96%E6%8E%98%E5%8E%9F%E7%90%86%E4%B8%8E%E6%9C%BA%E5%88%B6%EF%BC%9A"><span class="toc-number">4.</span> <span class="toc-text">AFL++的漏洞挖掘原理与机制：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#afl-gcc-%E6%8F%92%E6%A1%A9%E6%9C%BA%E5%88%B6%EF%BC%9A"><span class="toc-number">4.1.</span> <span class="toc-text">afl-gcc 插桩机制：</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%8F%92%E6%A1%A9%E6%B5%81%E7%A8%8B%E6%A6%82%E8%BF%B0%EF%BC%9A"><span class="toc-number">4.1.1.</span> <span class="toc-text">插桩流程概述：</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E5%AF%B9%E6%AF%94%EF%BC%9A"><span class="toc-number">4.1.2.</span> <span class="toc-text">二进制文件对比：</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/HFTTC.github.io/avatar/head.jpg" data-sizes="auto" alt="HFTTC" class="lazyload">
+  <div class="sidebar-author-name">HFTTC</div>
+  <div class="sidebar-description">心之所向，无问西东</div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>文章</div>
+    <div class="sidebar-state-number">163</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+    <div class="icon-github sidebar-social-icon">
+      <a href=https://github.com/IDCM-svg itemprop="url" target="_blank" aria-label="github" rel="noopener nofollow noreferrer"></a>
+    </div>
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/" aria-label="首页"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">首页</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/catalog" aria-label="目录"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">目录</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/notice" aria-label="公告"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">公告</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/friend" aria-label="友链"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">友链</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/archives" aria-label="归档"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">归档</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/about" aria-label="关于"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">关于</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-aflplusplus" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2026-12-07T17:57:52.000Z" itemprop="datePublished">2026-12-08</time>
+    <time style="display: none;" id="post-update-time">2026-12-08</time>
+  </span>
+    <span class="article-date-link icon-calendar-plus" data-aos="zoom-in">
+      <time datetime="2026-12-07T18:50:10.111Z" itemprop="dateModified">2026-12-08</time>
+    </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <h3 id="AFL"><a href="#AFL" class="headerlink" title="AFL++"></a>AFL++</h3><p>模糊测试(Fuzz Testing)作为一种高效的漏洞挖掘技术，已经成为了攻防对抗中的关键武器</p>
+<p>AFL++(American Fuzzy Lop++)是经典模糊测试工具 AFL 的增强版，能够在无需深入了解程序内部逻辑的情况下，自动化发现软件中隐藏的缓冲区溢出，内存泄露，逻辑错误等致命漏洞。</p>
+<h3 id="AFL-环境搭建："><a href="#AFL-环境搭建：" class="headerlink" title="AFL++环境搭建："></a>AFL++环境搭建：</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p ~/tools</span><br><span class="line"><span class="built_in">cd</span> ~/tools</span><br><span class="line"></span><br><span class="line"><span class="comment"># 安装依赖</span></span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"><span class="built_in">sudo</span> apt install -y build-essential python3-dev automake cmake git flex bison libglib2.0-dev libpixman-1-dev python3-setuptools ninja-build</span><br><span class="line"></span><br><span class="line"><span class="comment"># 克隆源码</span></span><br><span class="line">git <span class="built_in">clone</span> https://github.com/AFLplusplus/AFLplusplus.git</span><br><span class="line"><span class="built_in">cd</span> AFLplusplus</span><br><span class="line"></span><br><span class="line"><span class="comment"># 编译</span></span><br><span class="line">make</span><br><span class="line"><span class="built_in">sudo</span> make install</span><br><span class="line"></span><br><span class="line"><span class="comment"># 编译 QEMU 组件</span></span><br><span class="line"><span class="built_in">cd</span> qemu_mode</span><br><span class="line">./build_qemu_support.sh</span><br></pre></td></tr></table></figure>
+
+<p>中间安装过程出了些问题：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 安装对应版本插件开发头和C++标准开发包</span></span><br><span class="line"><span class="built_in">sudo</span> apt install -y gcc-11-plugin-dev libstdc++-11-dev</span><br><span class="line"><span class="built_in">sudo</span> apt install -y libstdc++-12-dev</span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> apt install -y lld-14</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>验证：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">afl-fuzz --version</span><br><span class="line">afl-clang-fast --version</span><br><span class="line">afl-gcc-fast --version</span><br></pre></td></tr></table></figure>
+
+<p>在编译 QEMU 组件的时候也出现问题了：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/001.png">报错原因很明确：QEMU 编译脚本找不到 <strong>Meson</strong> 这个构建工具。</p>
+<p>AFL++ 的 QEMU 模式依赖它来配置编译环境，系统里目前没有安装。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt install -y meson ninja-build</span><br></pre></td></tr></table></figure>
+
+<p>装好之后重新编译</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/tools/AFLplusplus/qemu_mode</span><br><span class="line">./build_qemu_support.sh</span><br></pre></td></tr></table></figure>
+
+<p>再次编译之后就没什么问题了：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/002.png"></p>
+<p>把 QEMU 二进制装到系统 PATH</p>
+<p>afl-qemu-trace 目前只在源码目录 ~&#x2F;tools&#x2F;AFLplusplus&#x2F; 下。要让 afl-fuzz -Q 在任意位置都能找到它，需要在 AFL++ 根目录重新执行一次安装：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/tools/AFLplusplus</span><br><span class="line"><span class="built_in">sudo</span> make install</span><br></pre></td></tr></table></figure>
+
+<p>这样会把 <code>afl-qemu-trace</code> 及其依赖库装到 <code>/usr/local/bin</code> 和 <code>/usr/local/lib/afl</code>。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">afl-qemu-trace --version</span><br></pre></td></tr></table></figure>
+
+<p>能输出版本信息就说明装好了：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/003.png"></p>
+<h3 id="Fuzz-test1："><a href="#Fuzz-test1：" class="headerlink" title="Fuzz-test1："></a>Fuzz-test1：</h3><p>一个栈溢出：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//test2.c</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">vulnerable_function</span><span class="params">(<span class="type">char</span> *input)</span> &#123;</span><br><span class="line">    <span class="type">char</span> buffer[<span class="number">4</span>]; <span class="comment">// 定义一个长度为4的字符数组</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 复制用户输入到buffer中</span></span><br><span class="line">    <span class="built_in">strcpy</span>(buffer, input);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;输入内容: %s\n&quot;</span>, buffer);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">()</span> &#123;</span><br><span class="line">    <span class="type">char</span> user_input[<span class="number">100</span>];</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;请输入一串字符（以回车结束）：&quot;</span>);</span><br><span class="line">    fgets(user_input, <span class="keyword">sizeof</span>(user_input), <span class="built_in">stdin</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 移除换行符</span></span><br><span class="line">    user_input[<span class="built_in">strcspn</span>(user_input, <span class="string">&quot;\n&quot;</span>)] = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 检查前四个字符是否是&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;, &#x27;d&#x27;</span></span><br><span class="line">    <span class="keyword">if</span> (user_input[<span class="number">0</span>] == <span class="string">&#x27;a&#x27;</span> )&#123;</span><br><span class="line">        <span class="keyword">if</span>( user_input[<span class="number">1</span>] == <span class="string">&#x27;b&#x27;</span> ) &#123;</span><br><span class="line">            <span class="keyword">if</span> (user_input[<span class="number">2</span>] == <span class="string">&#x27;c&#x27;</span>)&#123;</span><br><span class="line">                <span class="keyword">if</span> (user_input[<span class="number">3</span>] == <span class="string">&#x27;d&#x27;</span>)&#123;</span><br><span class="line">                    vulnerable_function(user_input);</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125; </span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>我们在正常使用这个程序的时候会通过命令对程序进行输入，而 AFL++采用的就是这个方式对程序进行输入从而发现崩溃从而定位漏洞。</p>
+<h4 id="模糊测试的准备工作："><a href="#模糊测试的准备工作：" class="headerlink" title="模糊测试的准备工作："></a>模糊测试的准备工作：</h4><ol>
+<li>源码编译插桩：将目标程序的每一条路径都进行代码插桩，从而反馈每条数据投喂的情况</li>
+<li>创建语料库：为程序创建一个初始的语料库</li>
+<li>开启模糊测试：最后就是进行模糊测试，等待 AFL++挖掘漏洞</li>
+</ol>
+<p>编译源码：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">afl-clang-fast ./test1.c -o ./stackoverflow</span><br></pre></td></tr></table></figure>
+
+<p>准备语料库：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p input output</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;abcd&quot;</span> &gt; input/seed1</span><br></pre></td></tr></table></figure>
+
+<p>开启模糊测试，指定必要的目标文件夹：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> afl-fuzz -i input/ -o output/ ./stackoverflow</span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/004.png"></p>
+<p>这里我们测试的时候出现了错误：</p>
+<p>这个报错是因为系统把崩溃转储（core dump）交给了外部程序处理，而 AFL++ 需要直接通过 <code>waitpid()</code> 快速感知崩溃。两者冲突，所以 AFL++ 主动退出了。</p>
+<p>在终端执行以下命令，创建一个新的配置文件并写入规则：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&quot;kernel.core_pattern=core&quot;</span> | <span class="built_in">sudo</span> <span class="built_in">tee</span> /etc/sysctl.d/99-afl-core.conf</span><br></pre></td></tr></table></figure>
+
+<p>然后立即加载这个配置，使其生效：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> sysctl -p /etc/sysctl.d/99-afl-core.conf</span><br></pre></td></tr></table></figure>
+
+<p>执行后，你可以用 <code>cat /proc/sys/kernel/core_pattern</code> 确认：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/005.png"></p>
+<p>再次测试：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> afl-fuzz -i input/ -o output/ ./stackoverflow</span><br></pre></td></tr></table></figure>
+
+<ol>
+<li><code>afl-fuzz</code>: 这是 AFL++ 的核心工具，用于执行模糊测试。AFL++ 是一个强大的模糊测试工具，它通过自动化生成输入数据来测试目标程序，从而发现潜在的安全漏洞或程序崩溃。</li>
+<li><code>-i input/</code>: 这个选项指定了 AFL++ 用来开始模糊测试的初始输入种子文件的目录。在这里，<code>input/</code> 是包含初始输入数据的目录。AFL++ 会基于这些初始输入生成变异后的测试数据。</li>
+<li><code>-o output/</code>: 这个选项指定了 AFL++ 将输出模糊测试结果的目录。<code>output/</code> 目录将包含测试过程中生成的各种数据，比如发现的崩溃或挂起的输入、统计信息等。</li>
+<li><code>./stackoverflow</code>: 这是要测试的目标程序。</li>
+<li>在这个例子中，<code>./stackoverflow</code> 是你要使用 AFL++ 进行模糊测试的可执行文件。AFL++ 会向这个程序提供变异后的输入，观察它的行为（例如，是否会崩溃或触发其他异常行为）。</li>
+</ol>
+<h4 id="验证挖出的漏洞："><a href="#验证挖出的漏洞：" class="headerlink" title="验证挖出的漏洞："></a>验证挖出的漏洞：</h4><p>在第一次的时候我们并没有测试出来对应的漏洞：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/006.png"></p>
+<p>查询了一下问题，可能是编译的时候开启了栈保护 canary，<code>buffer[4]</code> 太小，一旦 <code>strcpy</code> 溢出，程序会先触发 <code>*** stack smashing detected ***</code> 并调用 <code>__stack_chk_fail</code>，导致进程正常退出，而不是产生 SIGSEGV。AFL++ 会将其视为“非崩溃”路径。</p>
+<p>因此使用以下的编译方式：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">afl-clang-fast -o stackoverflow test2.c -O0 -fno-stack-protector</span><br></pre></td></tr></table></figure>
+
+<p><code>-fno-stack-protector</code> 是必须的，否则 canary 会“拦截”溢出，导致 fuzzer 看不到崩溃。</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/007.png"></p>
+<p>这里 <code>save carshes</code> 就会出现第一个崩溃</p>
+<p>崩溃的样本会被保存在 output 目录下的 crashes 目录：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/008.png"></p>
+<p>将样本投喂给程序就可以复现崩溃：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> sh -c <span class="string">&#x27;./stackoverflow2 &lt; &quot;./output/default/crashes/id:000000,sig:11,src:000004,time:6987,execs:46440,op:havoc,rep:11&quot;&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/009.png"></p>
+<p>这里报错的是段错误，那么实际上我们想要的结果是：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">*** buffer overflow detected ***: terminated</span><br><span class="line">Aborted</span><br></pre></td></tr></table></figure>
+
+<p>原因是<code>stackoverflow2</code>编译时没有开启 FORTIFY_SOURCE，或者虽然开了但 strcpy 没有被替换成加固版本。</p>
+<ul>
+<li>所以溢出发生后，程序没有在 <code>strcpy</code> 内部被拦下，而是继续执行，最终破坏了栈上的返回地址，在函数返回时触发 SIGSEGV（段错误）。</li>
+</ul>
+<p>可以尝试这个命令：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gcc -O2 -D_FORTIFY_SOURCE=2 -o stackoverflow_fortify test2.c</span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/010.png"></p>
+<h3 id="AFL-的漏洞挖掘原理与机制："><a href="#AFL-的漏洞挖掘原理与机制：" class="headerlink" title="AFL++的漏洞挖掘原理与机制："></a>AFL++的漏洞挖掘原理与机制：</h3><h4 id="afl-gcc-插桩机制："><a href="#afl-gcc-插桩机制：" class="headerlink" title="afl-gcc 插桩机制："></a>afl-gcc 插桩机制：</h4><p>AFL-GCC 是 AFL++中用在目标程序中插入特定代码，即插桩的组件，其主要作用是跟踪程序执行路径，并提供反馈信息以优化模糊测试过程。</p>
+<h5 id="插桩流程概述："><a href="#插桩流程概述：" class="headerlink" title="插桩流程概述："></a>插桩流程概述：</h5><ol>
+<li>高级语言首先会被编译成汇编代码，然后进一步被编译成二进制可执行文件。在编译过程中，AFL-GCC 首先会在汇编层面查找条件跳转指令，例如 jnz addr，并在这些位置插入一个叫做 afl_maybe_log 的函数调用</li>
+<li>插桩的目的是在每个条件跳转点之后插入 afl_maybe_log，以便程序在运行时记录该跳转的执行情况。</li>
+</ol>
+<h5 id="二进制文件对比："><a href="#二进制文件对比：" class="headerlink" title="二进制文件对比："></a>二进制文件对比：</h5><p>通过对比 gcc 和 afl-gcc 编译的二进制文件，我们可以深入理解 AFL 如何在程序中插入代码来实现代码覆盖率的追做。插桩技术可以使 AFL 有效地检测输入引起的代码执行路径查以，从而高效进行模糊测试。</p>
+<p>这个是正常 gcc 编译的伪代码 main：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/011.png"></p>
+<p>这个是 afl-gcc 编译的伪代码 main：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/012.png"></p>
+<p>使用 afl 编译之后，生成的二进制文件插入了 afl 函数，这个函数用于记录代码的执行路径信息，AFL 会通过这些插桩信息推断不同输入导致的执行路径差异。每当关键的程序状态发生变化，AFL 会记录这些变化(例如输入判断)，以便 AFL_Fuzzer 能够捕捉到特定输入引发的行为变化。</p>
+<p>左侧是 afl-gcc 编译，右侧是正常编译的：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/013.png"></p>
+<p>这里打斜杠的都是 afl 函数的跳转分支：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/014.png"></p>
+<p>我们可以来看一下这个 afl 函数：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/iot/aflplusplus/015.png"></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">mov     rax, [rbp+var_78]      ; 获取当前对象的基地址或某个结构体指针</span><br><span class="line">mov     ecx, cs:dword_16250    ; 将当前基本块的随机 ID (如 0x16250) 加载到 ecx</span><br><span class="line">movsxd  rdx, ecx               ; 符号扩展转为 64 位偏移</span><br><span class="line">mov     dl,  [rax+rdx]         ; 读取对应内存位置的旧值（或进行间接寻址交互）</span><br><span class="line">movsxd  rsi, ecx               </span><br><span class="line">add     dl,  1                 ; 计数器自增</span><br><span class="line">movzx   esi, dl</span><br><span class="line">sub     dl,  2</span><br><span class="line">mov     edx, 1</span><br><span class="line">cmovnb  edx, esi</span><br><span class="line">movsxd  rcx, ecx</span><br><span class="line">mov     [rax+rcx], dl          ; 将更新后的覆盖率信息写回共享内存</span><br><span class="line">jmp     loc_36E7</span><br></pre></td></tr></table></figure>
+
+<p>它的核心作用可以总结为两点：</p>
+<ol>
+<li>告诉 Fuzz 引擎程序走到了哪里 </li>
+<li>告诉 Fuzz 引擎程序走了多少次（路径频率）</li>
+</ol>
+<ul>
+<li>唯一标识 ID：每个被插桩的基本块在编译时都会被赋予一个随机的 ID，例如上面代码中的 <code>dword_16250</code></li>
+<li>当 Fuzz 引擎喂给程序一个变异的输入时，如果程序执行到了这个基本块，这段插桩代码就会被触发。Fuzz 引擎通过检测共享内存中对应区域的状态变化，就能知道某个输入触发了一个基本块，如果触发了一个以前从未执行过的新基本块，Fuzz 就会把这个输入保留下来，作为 <code>queue</code> 中的优质样本</li>
+<li>统计执行命中次数</li>
+<li>代码中的 <code>add dl, 1</code> 和后续逻辑不仅仅是布尔式的执行过或是没执行过，它还对执行的频次进行了粗粒度的分级。这能帮助 Fuzz 引擎区分：某条路径是只走了 1 次，还是在循环里走了几千次，从而更好地帮助算法探索深层逻辑。</li>
+</ul>
+<hr>
+<p>参考资料：</p>
+<!-- 这是一个链接，标题为：https://blog.csdn.net/qq_40037555/article/details/150428907 -->
+<p><a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_40037555/article/details/150428907">https://blog.csdn.net/qq_40037555&#x2F;article&#x2F;details&#x2F;150428907</a></p>
+<!-- 这是一个链接，标题为：https://xz.aliyun.com/news/14967 -->
+<p><a target="_blank" rel="noopener" href="https://xz.aliyun.com/news/14967">https://xz.aliyun.com/news/14967</a></p>
+
+    </div>
+    <footer class="article-footer">
+        <a class="article-category-link" href="/HFTTC.github.io/categories/Notes/" title="Notes" data-aos="zoom-in">Notes</a>
+
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+      <div class="article-nav-link-wrap left">
+          <img data-src="/HFTTC.github.io/images/kernel/covers/ret2dir-minilctf-2022.jpg" data-sizes="auto" alt="ret2dir：miniLCTF 2022 kgadget" class="lazyload">
+        <a href="/HFTTC.github.io/2026/12/08/ret2dir-minilctf-2022/" aria-label="前一篇: ret2dir：miniLCTF 2022 kgadget" title="前一篇: ret2dir：miniLCTF 2022 kgadget"></a>
+        <div class="article-nav-caption">前一篇</div>
+        <h3 class="article-nav-title">
+            ret2dir：miniLCTF 2022 kgadget
+        </h3>
+      </div>
+    <div class="article-nav-link-wrap right">
+        <img data-src="/HFTTC.github.io/images/iot/covers/cisco-rv340-rce.jpg" data-sizes="auto" alt="Cisco RV340 路由器命令执行漏洞分析" class="lazyload">
+      <a href="/HFTTC.github.io/2026/12/08/cisco-rv340-rce/" aria-label="后一篇: Cisco RV340 路由器命令执行漏洞分析"  title="后一篇: Cisco RV340 路由器命令执行漏洞分析"></a>
+      <div class="article-nav-caption">后一篇</div>
+      <h3 class="article-nav-title">
+          Cisco RV340 路由器命令执行漏洞分析
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+  <section id="comments" data-aos="fade-up">
+    <div class="comment-header">
+        
+      <h2 class="comment-title">说些什么吧！</h2>
+      <div class="comment-selector">
+        <div class="comment-selector-wrap">
+            <div class="selector-item" data-selector="utterances">
+              <span>utterances</span>
+            </div>
+        </div>
+      </div>
+    </div>
+    <div class="comment-content">
+          <div class="comment utterances-comment" data-aos="fade-up"
+            id="utterances-comment">
+          </div>
+    </div>
+  </section>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      HFTTC
+    </div>
+      <div>
+        基于&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        326.6k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        26:41
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">总访问量&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">总访客量&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">文章目录</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#AFL"><span class="toc-number">1.</span> <span class="toc-text">AFL++</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AFL-%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%EF%BC%9A"><span class="toc-number">2.</span> <span class="toc-text">AFL++环境搭建：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fuzz-test1%EF%BC%9A"><span class="toc-number">3.</span> <span class="toc-text">Fuzz-test1：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A8%A1%E7%B3%8A%E6%B5%8B%E8%AF%95%E7%9A%84%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C%EF%BC%9A"><span class="toc-number">3.1.</span> <span class="toc-text">模糊测试的准备工作：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E6%8C%96%E5%87%BA%E7%9A%84%E6%BC%8F%E6%B4%9E%EF%BC%9A"><span class="toc-number">3.2.</span> <span class="toc-text">验证挖出的漏洞：</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AFL-%E7%9A%84%E6%BC%8F%E6%B4%9E%E6%8C%96%E6%8E%98%E5%8E%9F%E7%90%86%E4%B8%8E%E6%9C%BA%E5%88%B6%EF%BC%9A"><span class="toc-number">4.</span> <span class="toc-text">AFL++的漏洞挖掘原理与机制：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#afl-gcc-%E6%8F%92%E6%A1%A9%E6%9C%BA%E5%88%B6%EF%BC%9A"><span class="toc-number">4.1.</span> <span class="toc-text">afl-gcc 插桩机制：</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%8F%92%E6%A1%A9%E6%B5%81%E7%A8%8B%E6%A6%82%E8%BF%B0%EF%BC%9A"><span class="toc-number">4.1.1.</span> <span class="toc-text">插桩流程概述：</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E5%AF%B9%E6%AF%94%EF%BC%9A"><span class="toc-number">4.1.2.</span> <span class="toc-text">二进制文件对比：</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/HFTTC.github.io/avatar/head.jpg" data-sizes="auto" alt="HFTTC" class="lazyload">
+  <div class="sidebar-author-name">HFTTC</div>
+  <div class="sidebar-description">心之所向，无问西东</div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>文章</div>
+    <div class="sidebar-state-number">163</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+    <div class="icon-github sidebar-social-icon">
+      <a href=https://github.com/IDCM-svg itemprop="url" target="_blank" aria-label="github" rel="noopener nofollow noreferrer"></a>
+    </div>
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/" aria-label="首页"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">首页</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/catalog" aria-label="目录"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">目录</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/notice" aria-label="公告"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">公告</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/friend" aria-label="友链"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">友链</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/archives" aria-label="归档"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">归档</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/about" aria-label="关于"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">关于</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+      <div class="site-search">
+        <div class="reimu-popup popup">
+          <div class="reimu-search">
+            <div class="reimu-search-input-icon"></div>
+            <div id="reimu-search-input"></div>
+            <div class="popup-btn-close"></div>
+          </div>
+          <div class="reimu-results">
+            <div id="reimu-stats"></div>
+            <div id="reimu-hits"></div>
+            <div id="reimu-pagination" class="reimu-pagination"></div>
+          </div>
+          <img class="reimu-bg" src="/HFTTC.github.io/images/reimu.png" loading="lazy" decoding="async" fetchpriority="low"/>
+        </div>
+      </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="/HFTTC.github.io/js/lazyload-local.js"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/HFTTC.github.io/js/script.js"></script>
+
+<script>
+  window.__REIMU_MASCOT_SRC__ = '/HFTTC.github.io/images/reimu.png';
+  window.__REIMU_TAICHI_SRC__ = '/HFTTC.github.io/images/taichi.png';
+  window.__REIMU_ROOT__ = '/HFTTC.github.io/';
+  window.__REIMU_ACHIEVEMENTS__ = {"total":163,"categories":[{"key":"catalog","title":"知识总目录","total":163,"paths":["2026/08/29/CVE-2018-5767(Tenda AC15 15.03.1.16_multi)","2026/05/23/Alloc_to_Stack&ArbitaryAlloc","2026/05/23/Heap与Bins命令","2026/05/23/FastbinDOUBLEFREE","2026/05/23/HouseOfRabbit","2026/05/23/IO_FILE结构分析","2026/05/23/IO_FILE之FSOP链","2026/05/23/One-gadgets","2026/06/19/PHP-PWN d3ctf2024-pwnshell","2026/07/26/PWN-新生基础知识-1","2026/06/19/Pwn.college-Kernel-1-6","2026/08/05/PWN-新生基础知识-2","2026/06/19/SCTF2026 slang","2026/08/27/PWN-新生基础知识-3","2026/05/23/SSPLeak_libc2.27","2026/05/23/SetContentShellcode","2026/05/23/Shellcode利用原理及方法","2026/05/23/SetContentORWlibc-2.27","2026/05/23/TcachebinAttack基本介绍","2026/05/23/TcachePoisoning","2026/05/23/Tcachedup","2026/05/23/UnSortedbin_leak_libc_base","2026/09/29/Vivotek 摄像头 HTTP 缓冲区溢出漏洞","2026/06/09/[2024CISCN 初赛]ez_heap","2026/05/23/VMpwn","2026/06/09/[CISCN 2023] 烧烤摊儿","2026/06/09/[CISCN 2022 华东北]bigduck-2.33双打法","2026/05/23/fastbin错位伪造","2026/06/09/[CISCN 2023]StrangeTalkBot","2026/08/05/l3akctf2026","2026/05/23/libc_start_main","2026/05/23/main_arena结构","2026/08/05/lexington-informatics-tournament-ctf-2026","2026/05/23/realloc_hook劫持篡改gadgets","2026/08/05/nepctf-2026-pwn","2026/05/23/ret2textret2syscallret2libc","2026/06/19/ret2usr_smep绕过_kpti绕过 QWB2018-core","2026/05/23/一些常用函数的调用总结","2026/05/23/两种方法计算main_arena和environ之间的偏移","2026/05/23/内存空间的开辟与释放","2026/05/23/什么是Fork","2026/05/23/关于是否进行栈对齐的分析","2026/05/23/对于got和hook的讨论","2026/05/23/堆利用的总结--_","2026/05/23/堆利用_glibc内存管理","2026/05/23/可见字符shellcode","2026/05/23/栈保护全开的攻击手法(例)","2026/05/23/对于send和sendline的思考","2026/08/26/第九届宁波市网络安全&西湖论剑pwn-2026","2026/08/17/湾区杯2025-pwn","2026/05/23/特殊的栈溢出-整数溢出","2026/09/26/简单的MySQL注入","2026/05/23/绕过防御之击败PIE保护","2026/05/23/绕过防御之击败canary保护","2026/08/27/网鼎杯2024半决赛pwn","2026/08/12/西湖论剑 2025-pwn","2026/07/14/记一道朋友给的练习题","2026/08/10/黄鹤杯2026-pwn","2026/05/23/ARM-PWN/ROPEmporiumARMx32","2026/05/23/ARM-PWN/Shanghai2018_baby_arm","2026/05/23/C++PWN/[长城杯2024]novel1","2026/05/23/C++PWN/index","2026/05/23/ARM-PWN/index","2026/05/23/ChunkExtend&Overlapping/Overlap2.23libc例题","2026/05/23/C++PWN/[长城杯2024]anote","2026/05/23/ChunkExtend&Overlapping/index","2026/05/23/GO-PWN/[CISCN2023]shellwego","2026/05/23/HouseOfBotcake/index","2026/05/23/HouseOfBotcake/[CISCN2022]华东北赛区blueNSS","2026/05/23/HouseOfBanana/CTFSHOW_元旦水友杯_2024_Heap_Harmony_Festivity","2026/05/23/HouseOfCat/index","2026/05/23/GO-PWN/[CISCN2024]gostack","2026/05/23/HouseOfEinherjar/index","2026/05/23/HouseOfBanana/index","2026/05/23/HouseOfCat/[强网杯2022]HouseofCat","2026/05/23/HouseOfEinherjar/CTFHubHouseofEinherjar","2026/05/23/HouseOfEmma/index","2026/05/23/HouseOfForce（topchunk）/HouseOfForce例题","2026/05/23/HouseOfEmma/[湖湘杯2021]house_of_emma","2026/05/23/HouseOfForce（topchunk）/index","2026/05/23/HouseOfKiwi/index","2026/05/23/HouseOfMuney/[CISCN2023]muney","2026/05/23/HouseofApple2libc-2.35/index","2026/05/23/HouseofApple2libc-2.35/LitCTF2024heap-2.35","2026/05/23/HouseOfMuney/index","2026/05/23/HouseOfKiwi/nepctf-2021NULL_FXCK","2026/05/23/House_of_Spirit（FastbinAttack）/libc-2.35","2026/05/23/House_of_Spirit（FastbinAttack）/LCTF_2016Pwn200","2026/05/23/HouseofOrangeglibc-2.23/houseoforange_hitcon_2016","2026/05/23/House_of_Spirit（FastbinAttack）/index","2026/05/23/HouseofOrangeglibc-2.23/index","2026/05/23/HouseofRoman/de1ctf_2019_weapon","2026/05/23/HouseofRoman/index","2026/05/23/IO_2_1_stdout泄露libc/index","2026/05/23/KernelPWN/index","2026/05/23/HouseofRoman/npuctf_2020_bad_guy","2026/05/23/IO_2_1_stdout泄露libc/[2021长城杯]K1ng_in_h3Ap_I","2026/05/23/KernelPWN/[CISCN2017]kernel-babydriver","2026/06/09/LLVM-PWN/LLVM-PWN环境搭建与gdb调试","2026/05/23/LargebinAttack/index","2026/05/23/KernelPWN/初识KernelPWN","2026/06/09/LLVM-PWN/CISCN-2021 satool","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-NULLTcachebin","2026/05/23/LargebinAttack/0ctf_2018_heapstorm2","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-ONE例题分析","2026/05/23/PolarisCTF_2026_WEBPWN/httpd","2026/05/23/PolarisCTF_2026_WEBPWN/index","2026/05/23/SROP利用技巧/SROP链利用","2026/05/23/Off-By-One漏洞原理及利用/index","2026/05/23/SROP利用技巧/ORW+栈迁移SROP","2026/05/23/PolarisCTF_2026_WEBPWN/mini-mqtt","2026/05/23/SROP利用技巧/index","2026/05/23/Protobuf脱壳二进制/[CISCN2024]ez_buf","2026/05/23/SROP利用技巧/栈迁移SROP","2026/05/23/SeccompOrw读写权限漏洞利用/index","2026/05/23/Protobuf脱壳二进制/index","2026/05/23/SmallbinAttack/index","2026/05/23/SeccompOrw读写权限漏洞利用/pwnable.tworw例题","2026/05/23/Tcache_perthread_corruption/index","2026/05/23/SmallbinAttack/HouseOfLore","2026/05/23/SeccompOrw读写权限漏洞利用/[SWPUCTF2024秋季新生赛]不可名状的东西","2026/05/23/UAF_useafterfree/UseAfterFree例题分析","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/index","2026/05/23/Tcache_perthread_corruption/[CISCN2021初赛]lonelywolf","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/Unlink例题分析","2026/05/23/UAF_useafterfree/index","2026/05/23/UnsortedbinAttack基本介绍/index","2026/05/23/WEB-PWN/index","2026/05/23/UnsortedbinAttack基本介绍/UnSortedbinAttack例题分析","2026/06/01/WEB-PWN/[CISCN 2026初赛]minihttpd(47解)","2026/05/23/WEB-PWN/[GHCTF2025]FruitNinja","2026/05/23/environ利用/index","2026/05/23/glibc-2.35新增保护机制/glibc-2.32malloc()_unalignedtcachechunkdetected","2026/05/23/environ利用/SSPLeak&Fork","2026/05/23/malloc_stateHijacking劫持/index","2026/05/23/glibc-2.35新增保护机制/[ISCC2024]chaos_plus(堆栈结合)","2026/05/23/glibc-2.35新增保护机制/index","2026/05/23/ret2csucsu链利用/[SWPUCTF2024秋季新生赛]出题人你到底干了什么？","2026/05/23/malloc_stateHijacking劫持/[ISCC2024]shopping多线程堆libc-2.31","2026/05/23/ret2csucsu链利用/index","2026/05/23/条件竞争漏洞/[NISACTF2022]shop_pwn","2026/05/23/条件竞争漏洞/[NepCTF2025]time多线程栈","2026/05/23/栈迁移/栈迁移利用方法分析","2026/05/23/条件竞争漏洞/index","2026/05/23/格式化字符串利用方式/axb_2019_fmt64(格式化单字节修改--_x00截断）","2026/05/23/栈迁移/[HDCTF2023]Makewish","2026/05/23/格式化字符串利用方式/fmtstr__[HDCTF2023]Minions","2026/05/23/格式化字符串利用方式/index","2026/05/23/简单栈溢出ret2text/ret2text的深入分析","2026/05/23/栈迁移/index","2026/05/23/简单栈溢出ret2text/index","2026/12/08/cisco-rv340-rce","2026/12/08/ai-cli-agent-workflow","2026/12/08/fortigate-cve-2024-21762","2026/12/08/aflplusplus","2026/12/08/fortigate-lab","2026/12/08/house-of-basic-heap","2026/12/08/ollvm","2026/12/08/ret2dir-minilctf-2022","2026/12/08/iofile-heap-arsenal","2026/12/08/libc-base-tricks","2026/12/08/sudo-cve-2021-3156","2026/12/08/unicorn"]},{"key":"pwn","title":"pwn知识集结","total":112,"paths":["2026/12/08/iofile-heap-arsenal","2026/12/08/house-of-basic-heap","2026/12/08/libc-base-tricks","2026/05/23/简单栈溢出ret2text/index","2026/05/23/简单栈溢出ret2text/ret2text的深入分析","2026/05/23/Shellcode利用原理及方法","2026/05/23/可见字符shellcode","2026/05/23/ret2textret2syscallret2libc","2026/05/23/关于是否进行栈对齐的分析","2026/05/23/对于send和sendline的思考","2026/05/23/绕过防御之击败canary保护","2026/05/23/绕过防御之击败PIE保护","2026/05/23/格式化字符串利用方式/index","2026/05/23/格式化字符串利用方式/axb_2019_fmt64(格式化单字节修改--_x00截断）","2026/05/23/格式化字符串利用方式/fmtstr__[HDCTF2023]Minions","2026/05/23/特殊的栈溢出-整数溢出","2026/05/23/栈保护全开的攻击手法(例)","2026/05/23/One-gadgets","2026/05/23/栈迁移/index","2026/05/23/栈迁移/栈迁移利用方法分析","2026/05/23/栈迁移/[HDCTF2023]Makewish","2026/05/23/ret2csucsu链利用/index","2026/05/23/ret2csucsu链利用/[SWPUCTF2024秋季新生赛]出题人你到底干了什么？","2026/05/23/一些常用函数的调用总结","2026/05/23/SeccompOrw读写权限漏洞利用/index","2026/05/23/SeccompOrw读写权限漏洞利用/pwnable.tworw例题","2026/05/23/SeccompOrw读写权限漏洞利用/[SWPUCTF2024秋季新生赛]不可名状的东西","2026/05/23/什么是Fork","2026/05/23/SSPLeak_libc2.27","2026/05/23/environ利用/index","2026/05/23/environ利用/SSPLeak&Fork","2026/05/23/libc_start_main","2026/05/23/SROP利用技巧/index","2026/05/23/SROP利用技巧/SROP链利用","2026/05/23/SROP利用技巧/栈迁移SROP","2026/05/23/SROP利用技巧/ORW+栈迁移SROP","2026/05/23/条件竞争漏洞/index","2026/05/23/条件竞争漏洞/[NepCTF2025]time多线程栈","2026/05/23/条件竞争漏洞/[NISACTF2022]shop_pwn","2026/05/23/堆利用的总结--_","2026/05/23/堆利用_glibc内存管理","2026/05/23/内存空间的开辟与释放","2026/05/23/UAF_useafterfree/index","2026/05/23/UAF_useafterfree/UseAfterFree例题分析","2026/05/23/FastbinDOUBLEFREE","2026/05/23/fastbin错位伪造","2026/05/23/Off-By-One漏洞原理及利用/index","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-ONE例题分析","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-NULLTcachebin","2026/05/23/对于got和hook的讨论","2026/05/23/Heap与Bins命令","2026/05/23/ChunkExtend&Overlapping/index","2026/05/23/ChunkExtend&Overlapping/Overlap2.23libc例题","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/index","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/Unlink例题分析","2026/05/23/House_of_Spirit（FastbinAttack）/index","2026/05/23/House_of_Spirit（FastbinAttack）/LCTF_2016Pwn200","2026/05/23/House_of_Spirit（FastbinAttack）/libc-2.35","2026/05/23/Alloc_to_Stack&ArbitaryAlloc","2026/05/23/HouseOfForce（topchunk）/index","2026/05/23/HouseOfForce（topchunk）/HouseOfForce例题","2026/05/23/UnsortedbinAttack基本介绍/index","2026/05/23/UnsortedbinAttack基本介绍/UnSortedbinAttack例题分析","2026/05/23/UnSortedbin_leak_libc_base","2026/05/23/main_arena结构","2026/05/23/SmallbinAttack/index","2026/05/23/SmallbinAttack/HouseOfLore","2026/05/23/LargebinAttack/index","2026/05/23/LargebinAttack/0ctf_2018_heapstorm2","2026/05/23/IO_FILE结构分析","2026/05/23/IO_FILE之FSOP链","2026/05/23/HouseofOrangeglibc-2.23/index","2026/05/23/HouseofOrangeglibc-2.23/houseoforange_hitcon_2016","2026/05/23/TcachebinAttack基本介绍","2026/05/23/Tcachedup","2026/05/23/TcachePoisoning","2026/05/23/Tcache_perthread_corruption/index","2026/05/23/Tcache_perthread_corruption/[CISCN2021初赛]lonelywolf","2026/05/23/glibc-2.35新增保护机制/index","2026/05/23/glibc-2.35新增保护机制/[ISCC2024]chaos_plus(堆栈结合)","2026/05/23/glibc-2.35新增保护机制/glibc-2.32malloc()_unalignedtcachechunkdetected","2026/05/23/两种方法计算main_arena和environ之间的偏移","2026/05/23/realloc_hook劫持篡改gadgets","2026/05/23/HouseofApple2libc-2.35/index","2026/05/23/HouseofApple2libc-2.35/LitCTF2024heap-2.35","2026/05/23/IO_2_1_stdout泄露libc/index","2026/05/23/IO_2_1_stdout泄露libc/[2021长城杯]K1ng_in_h3Ap_I","2026/05/23/HouseofRoman/index","2026/05/23/HouseofRoman/npuctf_2020_bad_guy","2026/05/23/HouseofRoman/de1ctf_2019_weapon","2026/05/23/malloc_stateHijacking劫持/index","2026/05/23/malloc_stateHijacking劫持/[ISCC2024]shopping多线程堆libc-2.31","2026/05/23/SetContentShellcode","2026/05/23/SetContentORWlibc-2.27","2026/06/09/[CISCN 2022 华东北]bigduck-2.33双打法","2026/05/23/HouseOfRabbit","2026/05/23/HouseOfEinherjar/index","2026/05/23/HouseOfEinherjar/CTFHubHouseofEinherjar","2026/05/23/HouseOfBotcake/index","2026/05/23/HouseOfBotcake/[CISCN2022]华东北赛区blueNSS","2026/05/23/HouseOfBanana/index","2026/05/23/HouseOfBanana/CTFSHOW_元旦水友杯_2024_Heap_Harmony_Festivity","2026/05/23/HouseOfKiwi/index","2026/05/23/HouseOfKiwi/nepctf-2021NULL_FXCK","2026/05/23/HouseOfCat/index","2026/05/23/HouseOfCat/[强网杯2022]HouseofCat","2026/05/23/HouseOfEmma/index","2026/05/23/HouseOfEmma/[湖湘杯2021]house_of_emma","2026/05/23/HouseOfMuney/index","2026/05/23/HouseOfMuney/[CISCN2023]muney","2026/06/19/PHP-PWN d3ctf2024-pwnshell","2026/05/23/VMpwn"]},{"key":"iot","title":"IOT","total":10,"paths":["2026/12/08/sudo-cve-2021-3156","2026/12/08/aflplusplus","2026/12/08/cisco-rv340-rce","2026/12/08/fortigate-cve-2024-21762","2026/12/08/fortigate-lab","2026/09/29/Vivotek 摄像头 HTTP 缓冲区溢出漏洞","2026/08/29/CVE-2018-5767(Tenda AC15 15.03.1.16_multi)","2026/08/17/湾区杯2025-pwn","2026/05/23/ARM-PWN/ROPEmporiumARMx32","2026/05/23/ARM-PWN/Shanghai2018_baby_arm"]},{"key":"kernel","title":"Kernel","total":6,"paths":["2026/12/08/ret2dir-minilctf-2022","2026/05/23/KernelPWN/index","2026/05/23/KernelPWN/初识KernelPWN","2026/05/23/KernelPWN/[CISCN2017]kernel-babydriver","2026/06/19/Pwn.college-Kernel-1-6","2026/06/19/ret2usr_smep绕过_kpti绕过 QWB2018-core"]},{"key":"ai","title":"AI","total":1,"paths":["2026/12/08/ai-cli-agent-workflow"]},{"key":"android","title":"安卓逆向","total":2,"paths":["2026/12/08/unicorn","2026/12/08/ollvm"]},{"key":"intranet","title":"内网渗透","total":0,"paths":[]}]};
+</script>
+
+<script src="/HFTTC.github.io/js/delight.js"></script>
+
+
+  
+<script src="/HFTTC.github.io/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/HFTTC.github.io/js/pjax_script.js" data-pjax></script>
+
+
+  
+<script src="/HFTTC.github.io/js/generator_search.js" defer></script>
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "HFTTC",
+          title: "AFL++ 模糊测试入门与实践",
+          url: "https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/aflplusplus/",
+          excerpt: "",
+          description: "",
+          stripContent: "AFL++模糊测试(Fuzz Testing)作为一种高效的漏洞挖掘技术，已经成为了攻防对抗中的关键武器 AFL++(American Fuzzy Lop++)是经典模糊测试工具 AFL 的增强版，能够在无需深入了解程序内部逻辑的情况下，自动化发现软件中隐藏的缓冲区溢出，内存泄露，逻辑错误等致命漏洞。 AFL++环境搭建：123456789101112131415161718mkdir -p ~/toolscd ~/tools# 安装依赖sudo apt updatesudo apt insta",
+          date: "Tue Dec 08 2026 01:57:52 GMT+0800",
+          updated: "Tue Dec 08 2026 02:50:10 GMT+0800",
+          cover: "/HFTTC.github.io/images/iot/covers/aflplusplus.jpg",
+        };
+      </script>
+        
+<script src="/HFTTC.github.io/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/HFTTC.github.io/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+<script data-pjax>
+  var loadScript = (src, integrity) => {
+    const script = document.createElement('script');
+    script.src = src;
+    if (integrity) script.integrity = integrity;
+    script.crossOrigin = 'anonymous';
+    return script;
+  };
+
+  var commentConfigKeys = ["utterances"];
+  var commentConfig = {
+    utterances: {
+      enable: true,
+      load: () => {
+        const container = document.querySelector('.utterances-comment'); 
+        if (!container) return;
+        container.style.display = 'block';
+
+        let theme = 'auto';
+        const parsedTheme = theme === 'auto' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'github-dark' : 'github-light') : theme;
+
+        // 创建 utterances 脚本
+        const script = document.createElement('script');
+        script.src = 'https://utteranc.es/client.js';
+        script.setAttribute('repo', 'IDCM-svg/HFTTC.github.io');
+        script.setAttribute('issue-term', 'pathname');
+        script.setAttribute('theme', parsedTheme);
+        script.setAttribute('crossorigin', 'anonymous');
+        script.async = true;
+
+        // 清空容器（防止重复加载）并插入脚本
+        container.innerHTML = '';
+        container.appendChild(script);
+        if (theme === 'auto') {
+          const themeHandler = (e) => {
+            const iframe = container.querySelector('iframe.utterances-frame');
+            if (!iframe || !iframe.contentWindow) {
+              document.body.removeEventListener('reimu:theme-set', themeHandler);
+              return;
+            }
+            iframe.contentWindow.postMessage({ type: 'set-theme', theme: e.detail.isDark ? 'github-dark' : 'github-light' }, 'https://utteranc.es');
+          };
+          document.body.addEventListener('reimu:theme-set', themeHandler);
+        }
+      }
+    },
+  }
+  commentConfig.enable = commentConfigKeys.some(key => commentConfig[key].enable);
+
+  var defaultComment = '';
+  if (commentConfig.enable) {
+    // 1. 首先检查localStorage中是否有保存的评论类型
+    var savedCommentType = localStorage.getItem('commentType');
+    
+    // 2. 如果localStorage中有值且对应的评论系统可用，就使用它
+    if (savedCommentType) {
+      if (commentConfig[savedCommentType]?.enable) {
+        defaultComment = savedCommentType;
+      }
+    }
+    
+    // 3. 如果localStorage无效，检查配置的默认评论系统
+    if (!defaultComment) {
+      var configDefault = 'utterances';
+      if (commentConfig[configDefault]?.enable) {
+        defaultComment = configDefault;
+      }
+    }
+    
+    // 4. 如果前两项都无效，按指定顺序找到第一个可用的评论系统
+    if (!defaultComment) {
+      defaultComment = commentConfigKeys.find(sys => commentConfig[sys].enable) || '';
+    }
+  }
+  function loadComments() {
+    if (!commentConfig.enable) return;
+    const loadedComments = {
+      valine: false,
+      waline: false,
+      twikoo: false,
+      gitalk: false,
+      giscus: false,
+      utterances: false,
+      beaudar: false,
+      disqus: false,
+    };
+
+    // 隐藏所有评论容器
+    const hideAllComments = () => {
+      const commentContainers = document.querySelectorAll('.comment');
+      commentContainers.forEach(container => {
+        container.style.display = 'none';
+      });
+    };
+
+    // 按需加载评论系统
+    const loadCommentSystem = (type) => {
+      if (loadedComments[type]) {
+        // 如果已加载，只需显示对应容器
+        document.querySelector(`.${type}-comment`).style.display = 'block';
+        return;
+      }
+
+      // 根据类型加载对应的脚本
+      commentConfig[type]?.load();
+      loadedComments[type] = true;
+    };
+
+    // 评论组件选择器
+    const changeActiveCommentItems = (item) => {
+      const commentItems = document.querySelectorAll('.selector-item');
+      for (let i = 0; i < commentItems.length; i++) {
+        commentItems[i].classList.remove('active');
+      }
+      item.classList.add('active');
+
+      // 获取要加载的评论系统类型
+      const commentType = item.getAttribute('data-selector');
+
+      // 隐藏所有评论系统
+      hideAllComments();
+
+      // 加载选中的评论系统
+      loadCommentSystem(commentType);
+    };
+
+    const commentInit = () => {
+      // 评论组件选择器点击事件
+      const commentItems = document.querySelectorAll('.selector-item');
+      for (let item of commentItems) {
+        item.addEventListener('click', () => {
+          // 保存选择器状态
+          const commentType = item.getAttribute('data-selector');
+          window.localStorage.setItem('commentType', commentType);
+          // 切换选中状态
+          changeActiveCommentItems(item);
+        });
+      }
+
+      // 检查是否需要加载默认评论系统
+      if (defaultComment) {
+        const defaultSelectorItem = document.querySelector(`[data-selector="${defaultComment}"]`);
+        if (!defaultSelectorItem) return;
+        defaultSelectorItem.style.display = 'block';
+        defaultSelectorItem.classList.add('active');
+        loadCommentSystem(defaultComment);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', commentInit);
+    } else {
+      commentInit();
+    }
+  };
+  loadComments();
+</script>
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.3' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    Promise.all([
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        return Promise.all(registrations.map((registration) => registration.unregister()));
+      }),
+      ('caches' in window)
+        ? caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+        : Promise.resolve()
+    ]).then(() => {
+      if (!sessionStorage.getItem('sw-cache-cleared')) {
+        sessionStorage.setItem('sw-cache-cleared', '1');
+        window.location.reload();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>

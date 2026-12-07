@@ -1,0 +1,1129 @@
+  <!DOCTYPE html>
+  <html lang="zh-CN"  
+      data-theme-mode="auto"
+  >
+  <head>
+  <meta charset="utf-8">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LMV367JHNS"></script>
+  <script data-pjax>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+    gtag('config', 'G-LMV367JHNS');
+  </script>
+
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"zh-CN":"复制成功 (*^▽^*)"},"fail":{"zh-CN":"复制失败 (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = '本博客所有文章除特别声明外，均采用 BY-NC-SA 许可协议。转载请注明出处！';window.REIMU_CONFIG.anchor_icon = '23';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://idcm-svg.github.io/HFTTC.github.io';window.REIMU_CONFIG.relative = '/HFTTC.github.io/';</script>
+  <title>
+    Unicorn 简介与使用 | HFTTC&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/HFTTC.github.io/css/loader.css">
+
+    <meta name="description" content="Unicorn 简介：Unicorn 是一个基于 QEMU 的轻量级、多平台、多架构 CPU 模拟器框架 相比于重量级的符号执行框架，例如 angr，Unicorn 虽然没有内置 Z3 约束求解器，但是凭借机智的性能，有好的 API 设计以及强大的 Hook 机制成为了二进制分析、反混淆的利器  核心特性：   多架构支持：覆盖 ARM，ARM64，MIPS，x86，x64 等主流架构 极致轻量：">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Unicorn 简介与使用">
+<meta property="og:url" content="https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/unicorn/index.html">
+<meta property="og:site_name" content="HFTTC&#39;s Blog">
+<meta property="og:description" content="Unicorn 简介：Unicorn 是一个基于 QEMU 的轻量级、多平台、多架构 CPU 模拟器框架 相比于重量级的符号执行框架，例如 angr，Unicorn 虽然没有内置 Z3 约束求解器，但是凭借机智的性能，有好的 API 设计以及强大的 Hook 机制成为了二进制分析、反混淆的利器  核心特性：   多架构支持：覆盖 ARM，ARM64，MIPS，x86，x64 等主流架构 极致轻量：">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/android/unicorn/001.png">
+<meta property="og:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/android/unicorn/002.png">
+<meta property="article:published_time" content="2026-12-07T18:03:20.000Z">
+<meta property="article:modified_time" content="2026-12-07T18:49:33.886Z">
+<meta property="article:author" content="HFTTC">
+<meta property="article:tag" content="android">
+<meta property="article:tag" content="unicorn">
+<meta property="article:tag" content="模拟执行">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://idcm-svg.github.io/HFTTC.github.io/images/android/unicorn/001.png">
+    <link rel="canonical" href="https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/unicorn/">
+      <meta name="keywords" content="南阳理工学院, 网络安全, 软件安全, 计软, CTF, Pwn, Binary">
+    <link rel="alternate" href="/HFTTC.github.io/atom.xml" title="HFTTC's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/HFTTC.github.io/images/favicon.ico">
+  
+<link rel="stylesheet" href="/HFTTC.github.io/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.2/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Unicorn 简介与使用 | HFTTC's Blog","headline":"Unicorn 简介与使用","description":"心之所向，无问西东","url":"https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/unicorn/","inLanguage":"zh-CN"}</script>
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">少女祈祷中...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">首页</span>
+          </a>
+          <div class="main-nav-dropdown-wrap">
+            <a class="main-nav-link-wrap" href="/HFTTC.github.io/catalog" aria-haspopup="true">
+                <div class="main-nav-icon icon rotate">
+                    &#xe62b;
+                </div>
+              <span class="main-nav-link">目录</span>
+            </a>
+            <div class="main-nav-dropdown-menu" role="menu">
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/catalog/" role="menuitem">知识总目录</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/pwn/" role="menuitem">pwn知识集结</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/iot/" role="menuitem">IOT</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/kernel/" role="menuitem">Kernel</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/ai/" role="menuitem">AI</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/android/" role="menuitem">安卓逆向</a>
+                  <a class="main-nav-dropdown-link" href="/HFTTC.github.io/intranet/" role="menuitem">内网渗透</a>
+            </div>
+          </div>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/notice">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">公告</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/friend">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">友链</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/archives">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">归档</span>
+          </a>
+          <a class="main-nav-link-wrap" href="/HFTTC.github.io/about">
+              <div class="main-nav-icon icon rotate">
+                  &#xe62b;
+              </div>
+            <span class="main-nav-link">关于</span>
+          </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/HFTTC.github.io/atom.xml" title="RSS 订阅" aria-label="RSS 订阅" target="_blank"></a>
+      <a id="nav-search-btn" class="nav-icon popup-trigger" title="搜索" aria-label="搜索"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+    <picture></picture>
+    <img  fetchpriority="high" src="/HFTTC.github.io/images/android/covers/unicorn.jpg" alt="Unicorn 简介与使用">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">Unicorn 简介与使用</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">文章目录</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#Unicorn-%E7%AE%80%E4%BB%8B%EF%BC%9A"><span class="toc-number">1.</span> <span class="toc-text">Unicorn 简介：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%EF%BC%9A"><span class="toc-number">1.1.</span> <span class="toc-text">环境准备：</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Unicorn-%E5%9F%BA%E7%A1%80%E5%AD%A6%E4%B9%A0%EF%BC%9A"><span class="toc-number">2.</span> <span class="toc-text">Unicorn 基础学习：</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%94%E4%B8%AA%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9E%8B%EF%BC%9A"><span class="toc-number">2.1.</span> <span class="toc-text">五个核心模型：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Initialize-%E5%88%9D%E5%A7%8B%E5%8C%96%EF%BC%9A"><span class="toc-number">2.1.1.</span> <span class="toc-text">Initialize 初始化：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%98%A0%E5%B0%84%E5%86%85%E5%AD%98-Map-Memory"><span class="toc-number">2.1.2.</span> <span class="toc-text">映射内存(Map Memory)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%99%E5%85%A5%E6%95%B0%E6%8D%AE-Write-Data"><span class="toc-number">2.1.3.</span> <span class="toc-text">写入数据(Write Data)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E7%8E%AF%E5%A2%83-Setup-Context"><span class="toc-number">2.1.4.</span> <span class="toc-text">设置环境(Setup Context)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E6%89%A7%E8%A1%8C-Start-Emulation"><span class="toc-number">2.1.5.</span> <span class="toc-text">开始执行(Start Emulation)</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E4%BD%93%E7%B3%BB%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.2.</span> <span class="toc-text">初始化与体系常量：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E4%BE%8B%E5%8C%96%E5%BC%95%E6%93%8E%EF%BC%9A"><span class="toc-number">2.2.1.</span> <span class="toc-text">实例化引擎：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%9E%B6%E6%9E%84%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.2.2.</span> <span class="toc-text">常用架构常量：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%A8%A1%E5%BC%8F%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.2.3.</span> <span class="toc-text">常用模式常量：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E7%BB%84%E5%90%88%E7%A4%BA%E4%BE%8B"><span class="toc-number">2.2.4.</span> <span class="toc-text">实战组合示例</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E6%93%8D%E4%BD%9C-Memory-API-%EF%BC%9A"><span class="toc-number">2.3.</span> <span class="toc-text">内存操作(Memory API)：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84-%E7%94%B3%E8%AF%B7%E5%86%85%E5%AD%98"><span class="toc-number">2.3.1.</span> <span class="toc-text">内存映射(申请内存)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E5%86%99%E5%85%A5-%E5%86%99%E5%85%A5%E6%95%B0%E6%8D%AE"><span class="toc-number">2.3.2.</span> <span class="toc-text">内存写入(写入数据)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E8%AF%BB%E5%8F%96-%E8%8E%B7%E5%8F%96%E7%BB%93%E6%9E%9C"><span class="toc-number">2.3.3.</span> <span class="toc-text">内存读取(获取结果):</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E6%9D%83%E9%99%90%E5%B8%B8%E9%87%8F-permessions-%EF%BC%9A"><span class="toc-number">2.3.4.</span> <span class="toc-text">内存权限常量(permessions)：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AF%84%E5%AD%98%E5%99%A8%E6%93%8D%E4%BD%9C%EF%BC%9A"><span class="toc-number">2.3.5.</span> <span class="toc-text">寄存器操作：</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%86%99%E5%AF%84%E5%AD%98%E5%99%A8-%E5%88%9D%E5%A7%8B%E5%8C%96%E7%8E%AF%E5%A2%83"><span class="toc-number">2.3.5.1.</span> <span class="toc-text">写寄存器(初始化环境)</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AF%BB%E5%AF%84%E5%AD%98%E5%99%A8%E7%BB%93%E6%9E%9C%EF%BC%88%E8%8E%B7%E5%8F%96%E7%BB%93%E6%9E%9C%EF%BC%89"><span class="toc-number">2.3.5.2.</span> <span class="toc-text">读寄存器结果（获取结果）</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%AF%84%E5%AD%98%E5%99%A8%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.3.5.3.</span> <span class="toc-text">常用寄存器常量：</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#x86-x64-%E6%9E%B6%E6%9E%84"><span class="toc-number">2.3.5.3.1.</span> <span class="toc-text">x86&#x2F;x64 架构</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#ARM"><span class="toc-number">2.3.5.3.2.</span> <span class="toc-text">ARM</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#ARM64-%E6%9E%B6%E6%9E%84"><span class="toc-number">2.3.5.3.3.</span> <span class="toc-text">ARM64 架构</span></a></li></ol></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E6%8E%A7%E5%88%B6-Execution-API"><span class="toc-number">2.3.5.4.</span> <span class="toc-text">执行控制(Execution API)</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#begin-int-%EF%BC%9A%E8%B5%B7%E5%A7%8B%E5%9C%B0%E5%9D%80%EF%BC%8CCPU-%E5%B0%86%E4%BB%8E%E8%BF%99%E9%87%8C%E6%8F%90%E5%8F%96%E7%AC%AC%E4%B8%80%E6%9D%A1%E6%8C%87%E4%BB%A4"><span class="toc-number">2.3.5.4.1.</span> <span class="toc-text">begin(int)：起始地址，CPU 将从这里提取第一条指令</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#end-int-%EF%BC%9A%E7%BB%93%E6%9D%9F%E5%9C%B0%E5%9D%80"><span class="toc-number">2.3.5.4.2.</span> <span class="toc-text">end(int)：结束地址</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#timeout-int-%E5%8F%AF%E9%80%89-%EF%BC%9A%E8%B6%85%E6%97%B6%E6%97%B6%E9%97%B4-%E5%8D%95%E4%BD%8D-%E5%BE%AE%E7%A7%92"><span class="toc-number">2.3.5.4.3.</span> <span class="toc-text">timeout(int 可选)：超时时间(单位&#x2F;微秒)</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#count-int-%E5%8F%AF%E9%80%89-%EF%BC%9A%E6%8C%87%E4%BB%A4%E8%AE%A1%E6%95%B0%EF%BC%9A"><span class="toc-number">2.3.5.4.4.</span> <span class="toc-text">count(int 可选)：指令计数：</span></a></li></ol></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%81%9C%E6%AD%A2%E6%89%A7%E8%A1%8C%EF%BC%9A"><span class="toc-number">2.3.5.5.</span> <span class="toc-text">停止执行：</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%88%9D%E6%8E%A2-Hook-%E6%9C%BA%E5%88%B6"><span class="toc-number">2.3.6.</span> <span class="toc-text">初探 Hook 机制</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%B3%A8%E5%86%8C-hook%EF%BC%88%E5%AE%89%E8%A3%85%E7%9B%91%E6%8E%A7%EF%BC%89"><span class="toc-number">2.3.6.1.</span> <span class="toc-text">注册 hook（安装监控）</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E7%9A%84-hook-%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%9B%9E%E8%B0%83%E5%86%99%E6%B3%95%EF%BC%9A"><span class="toc-number">2.3.6.2.</span> <span class="toc-text">常用的 hook 类型与回调写法：</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B-A%EF%BC%9A%E6%8C%87%E4%BB%A4%E9%9B%86-Hook%EF%BC%88UC-HOOK-CODE%EF%BC%89"><span class="toc-number">2.3.6.2.1.</span> <span class="toc-text">类型 A：指令集 Hook（UC_HOOK_CODE）</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B-B%EF%BC%9A%E5%86%85%E5%AD%98%E7%BA%A7-Hook%EF%BC%88UC-HOOK-MEM-%EF%BC%89"><span class="toc-number">2.3.6.2.2.</span> <span class="toc-text">类型 B：内存级 Hook（UC_HOOK_MEM*）</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B-C%EF%BC%9A%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8-Hook%EF%BC%88Syscall-Handling%EF%BC%89"><span class="toc-number">2.3.6.2.3.</span> <span class="toc-text">类型 C：系统调用 Hook（Syscall Handling）:</span></a></li></ol></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E4%B8%80%E4%B8%AA-x86-%E6%A8%A1%E6%8B%9F%E5%99%A8%EF%BC%9A"><span class="toc-number">2.3.7.</span> <span class="toc-text">编写一个 x86 模拟器：</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/HFTTC.github.io/avatar/head.jpg" data-sizes="auto" alt="HFTTC" class="lazyload">
+  <div class="sidebar-author-name">HFTTC</div>
+  <div class="sidebar-description">心之所向，无问西东</div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>文章</div>
+    <div class="sidebar-state-number">163</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+    <div class="icon-github sidebar-social-icon">
+      <a href=https://github.com/IDCM-svg itemprop="url" target="_blank" aria-label="github" rel="noopener nofollow noreferrer"></a>
+    </div>
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/" aria-label="首页"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">首页</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/catalog" aria-label="目录"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">目录</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/notice" aria-label="公告"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">公告</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/friend" aria-label="友链"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">友链</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/archives" aria-label="归档"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">归档</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/about" aria-label="关于"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">关于</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-unicorn" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2026-12-07T18:03:20.000Z" itemprop="datePublished">2026-12-08</time>
+    <time style="display: none;" id="post-update-time">2026-12-08</time>
+  </span>
+    <span class="article-date-link icon-calendar-plus" data-aos="zoom-in">
+      <time datetime="2026-12-07T18:49:33.886Z" itemprop="dateModified">2026-12-08</time>
+    </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <h3 id="Unicorn-简介："><a href="#Unicorn-简介：" class="headerlink" title="Unicorn 简介："></a>Unicorn 简介：</h3><p>Unicorn 是一个基于 QEMU 的轻量级、多平台、多架构 CPU 模拟器框架</p>
+<p>相比于重量级的符号执行框架，例如 angr，Unicorn 虽然没有内置 Z3 约束求解器，但是凭借机智的性能，有好的 API 设计以及强大的 Hook 机制成为了二进制分析、反混淆的利器</p>
+<ol>
+<li>核心特性：</li>
+</ol>
+<ul>
+<li>多架构支持：覆盖 ARM，ARM64，MIPS，x86，x64 等主流架构</li>
+<li>极致轻量：基于纯 C 语言实现，无复杂的依赖链，API 设计直观且架构中立</li>
+<li>高性能：利用 JIT(Just-In-Time)编译技术，模拟执行速度极快</li>
+<li>多语言绑定：除了 C 语言原生接口，官方还提供了 python，java，go，rust，.NET 等主流语言</li>
+<li>跨平台：可以完美运行于 windows，linux，macOS，BSD 等操作系统</li>
+</ul>
+<ol start="2">
+<li>Unicorn 是什么？</li>
+</ol>
+<p>Unicorn 是一款 CPU 模拟器，但与 VMware 或 Andriod 模拟器不同，Unicorn 不负责模拟整个操作系统或完整的硬件环境，他不支持系统调用(Syscall)</p>
+<p>Unicorn 需要像裸机一样操作：</p>
+<ol>
+<li>手动申请并映射内存(Map Memory)</li>
+<li>手动写入二进制代码和数据(Write Data)</li>
+<li>设置 CPU 寄存器状态(Set Registers)</li>
+<li>制定起始地址，开始模拟执行(Emulate)</li>
+</ol>
+<h4 id="环境准备："><a href="#环境准备：" class="headerlink" title="环境准备："></a>环境准备：</h4><!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/android/unicorn/001.png"></p>
+<h2 id="Unicorn-基础学习："><a href="#Unicorn-基础学习：" class="headerlink" title="Unicorn 基础学习："></a>Unicorn 基础学习：</h2><p>学习 Unicorn 其实就是学习如何手动扮演操作系统的角色，为 CPU 准备好它运行所需的资源</p>
+<h3 id="五个核心模型："><a href="#五个核心模型：" class="headerlink" title="五个核心模型："></a>五个核心模型：</h3><p>在开始编写 Unicorn 代码之前，我们需要建立一个清晰的思维模型。使用 Unicorn 就像是在扮演一个手动挡的操作系统，我们需要为 CPU 准备好运行资源，所有的 Unicorn 脚本无论多么复杂，都必须按照以下 5 个标准步骤：</p>
+<h4 id="Initialize-初始化："><a href="#Initialize-初始化：" class="headerlink" title="Initialize 初始化："></a>Initialize 初始化：</h4><p>首先我们需要引入 Unicorn 库，并实例化一个 Uc 对象，这一步决定了我们要模拟的硬件环境</p>
+<ul>
+<li>选择架构：例如 <code>UC_ARCH_X86</code>，<code>UC_ARCH_ARM</code></li>
+<li>选择模式：例如 <code>UC_ARCH_32</code>，<code>UC_MODE_64</code></li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> unicorn <span class="keyword">import</span>*</span><br><span class="line"><span class="keyword">from</span> unicorn.x86_const <span class="keyword">import</span>*</span><br><span class="line"></span><br><span class="line"><span class="comment"># 初始化一个 X86-64 架构的模拟器实例</span></span><br><span class="line"><span class="comment"># UC_ARCH_X86: 架构</span></span><br><span class="line"><span class="comment"># UC_MODE_64:  64位模式</span></span><br><span class="line">mu = Uc(UC_ARCH_X86, UC_MODE_64)</span><br></pre></td></tr></table></figure>
+
+<h4 id="映射内存-Map-Memory"><a href="#映射内存-Map-Memory" class="headerlink" title="映射内存(Map Memory)"></a>映射内存(Map Memory)</h4><p>Unicorn 中的 CPU 只能访问已被映射的内存区域，需要我们像操作系统一样，规划并申请虚拟内存空间</p>
+<ul>
+<li>API：<code>mu.mem_map(address, size)</code></li>
+<li>注意：address 基址和 size 大小必须是内存页大小，通常是(4KB&#x2F;0x1000)的整数倍</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 定义内存分布常量</span></span><br><span class="line">ADDRESS = <span class="number">0x400000</span>               <span class="comment"># 代码段基址</span></span><br><span class="line">MEM_SIZE = <span class="number">2</span> * <span class="number">1024</span> * <span class="number">1024</span>       <span class="comment"># 申请 2MB 内存</span></span><br><span class="line"></span><br><span class="line">STACK_ADDR = <span class="number">0x0</span>                 <span class="comment"># 栈内存基址</span></span><br><span class="line">STACK_SIZE = <span class="number">1024</span> * <span class="number">1024</span>         <span class="comment"># 1MB 栈空间</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 映射代码段内存</span></span><br><span class="line">mu.mem_map(ADDRESS, MEM_SIZE)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 映射栈内存</span></span><br><span class="line">mu.mem_map(STACK_ADDR, STACK_SIZE)</span><br></pre></td></tr></table></figure>
+
+<h4 id="写入数据-Write-Data"><a href="#写入数据-Write-Data" class="headerlink" title="写入数据(Write Data)"></a>写入数据(Write Data)</h4><p>有了内存之后，我们需要将机器码(shellcode)或者二进制文件写入其中，这个相当于加载器(Loader)将程序加载到内存的过程</p>
+<ul>
+<li>API：<code>mu.mem_write(address, data)</code></li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 读取本地二进制文件(shellcode)</span></span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&quot;./test&quot;</span>, <span class="string">&quot;rb&quot;</span>) <span class="keyword">as</span> f:</span><br><span class="line">    CODE = f.read()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 将代码写入到基址 0x400000 处</span></span><br><span class="line">mu.mem_write(ADDRESS, CODE)</span><br></pre></td></tr></table></figure>
+
+<h4 id="设置环境-Setup-Context"><a href="#设置环境-Setup-Context" class="headerlink" title="设置环境(Setup Context)"></a>设置环境(Setup Context)</h4><p>在运行前，必须初始化 CPU 的关键寄存器，最重要的是设置指令指针(RIP&#x2F;EIP)和栈指针(RSP&#x2F;ESP)</p>
+<ul>
+<li>API：<code>mu.reg_write(reg_id, value)</code></li>
+<li>宏定义：Unicorn 提供了预定义的常量，如 <code>UC_X86_REG_RSP</code>来标识寄存器</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 初始化栈指针(RSP)</span></span><br><span class="line"><span class="comment"># 注意：栈通常是向下增长的，所以指针应指向栈内存的高地址末端</span></span><br><span class="line"><span class="comment"># 并且通常需要保持对齐（如 8字节或16字节对齐）</span></span><br><span class="line">mu.reg_write(UC_X86_REG_RSP, STACK_ADDR + STACK_SIZE - <span class="number">8</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># (可选) 初始化其他通用寄存器，作为函数参数</span></span><br><span class="line"><span class="comment"># mu.reg_write(UC_X86_REG_RAX, 0x1)</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="开始执行-Start-Emulation"><a href="#开始执行-Start-Emulation" class="headerlink" title="开始执行(Start Emulation)"></a>开始执行(Start Emulation)</h4><p>准备就绪之后，指定入口和结束点，然后开始执行</p>
+<ul>
+<li>API：<code>mu.emu_start(begin, end)</code></li>
+</ul>
+<p>begin：模拟执行的起始地址</p>
+<p>end：模拟执行的结束地址（运行到此地址前停止）</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 开始模拟执行</span></span><br><span class="line"><span class="comment"># 从代码基址开始，执行到代码末尾</span></span><br><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;&gt;&gt;&gt; Start emulation...&quot;</span>)</span><br><span class="line">    mu.emu_start(ADDRESS, ADDRESS + <span class="built_in">len</span>(CODE))</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;&gt;&gt;&gt; Emulation done.&quot;</span>)</span><br><span class="line"><span class="keyword">except</span> UcError <span class="keyword">as</span> e:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;ERROR: <span class="subst">&#123;e&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 执行结束后，可以读取寄存器查看结果</span></span><br><span class="line">r_rax = mu.reg_read(UC_X86_REG_RAX)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;&gt;&gt;&gt; RAX = 0x<span class="subst">&#123;r_rax:x&#125;</span>&quot;</span>)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="初始化与体系常量："><a href="#初始化与体系常量：" class="headerlink" title="初始化与体系常量："></a>初始化与体系常量：</h3><p>在 Unicorn 中，一切起点都是 Uc 类的实例化，这个步骤决定了你要模拟的硬件规格，即 CPU 的架构和运行模式</p>
+<h4 id="实例化引擎："><a href="#实例化引擎：" class="headerlink" title="实例化引擎："></a>实例化引擎：</h4><p>要创建一个模拟器实例，我们需要传入两个核心参数：</p>
+<p>架构-&gt;arch 和运行模式-&gt;mode</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Uc(arch, mode)</span></span><br><span class="line">mu = Uc(UC_ARCH_X86, UC_MODE_32)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>arch</code>(架构) ：指定 CPU 的指令集架构（如 x86, ARM）。</li>
+<li><code>mode</code>(模式) ：指定 CPU 的运行位数（32&#x2F;64位）或字节序（大&#x2F;小端）。</li>
+</ul>
+<h4 id="常用架构常量："><a href="#常用架构常量：" class="headerlink" title="常用架构常量："></a>常用架构常量：</h4><p>Unicorn 支持多种主流架构，以下是逆向分析中最常用的几种：</p>
+<table>
+<thead>
+<tr>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">常量名</font></strong></th>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">对应架构</font></strong></th>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">说明</font></strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_ARCH_X86&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">x86 &#x2F; x64</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">包含 Intel&#x2F;AMD 的 16位、32位和 64位架构。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_ARCH_ARM&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">ARM</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">经典的 32位 ARM 架构（常见于旧版 Android）。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_ARCH_ARM64&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">AArch64</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">现代移动设备（Android&#x2F;iOS）的主流 64位架构。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_ARCH_MIPS&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">MIPS</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">常见于路由器、IoT 设备。</font></td>
+</tr>
+</tbody></table>
+<h4 id="常用模式常量："><a href="#常用模式常量：" class="headerlink" title="常用模式常量："></a><font style="color:rgb(37, 40, 39);">常用模式常量：</font></h4><p>模式常量用于进一步细分 CPU 的工作状态，不同架构支持的模型不同，且模式可以通过”+”组合</p>
+<table>
+<thead>
+<tr>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">常量名</font></strong></th>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">说明</font></strong></th>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">适用架构</font></strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_MODE_32&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">32位模式</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">x86, ARM, MIPS 等</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_MODE_64&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">64位模式</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">x86, ARM64, MIPS64 等</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_MODE_THUMB&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">Thumb 模式</font></td>
+<td align="left"><strong>仅限 ARM</strong><font style="color:rgb(37, 40, 39);">。用于模拟 16位 Thumb 指令集。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_MODE_LITTLE_ENDIAN&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">小端序 (默认)</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">所有架构。数据低位存储在低地址。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_MODE_BIG_ENDIAN&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">大端序</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">MIPS, PowerPC 等。数据高位存储在低地址。</font></td>
+</tr>
+</tbody></table>
+<h4 id="实战组合示例"><a href="#实战组合示例" class="headerlink" title="实战组合示例"></a><font style="color:rgb(37, 40, 39);">实战组合示例</font></h4><p><font style="color:rgb(0, 0, 0);">在实际使用中，我们经常需要组合使用这些常量。</font></p>
+<ul>
+<li>场景 A：模拟 PC 上的 32位 Windows 程序</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 标准的 x86 32位环境</span></span><br><span class="line">mu = Uc(UC_ARCH_X86, UC_MODE_32)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>场景 B：模拟 Android 上的 ARM64 代码</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 标准的 ARM64 小端序环境</span></span><br><span class="line">mu = Uc(UC_ARCH_ARM64, UC_MODE_64)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>场景 C：模拟 ARM Thumb 指令<font style="color:rgb(0, 0, 0);"><br></font><font style="color:rgb(0, 0, 0);">ARM 处理器可以在 ARM 状态（4字节指令）和 Thumb 状态（2字节指令）之间切换。</font></li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 开启 ARM 的 Thumb 模式</span></span><br><span class="line">mu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>场景 D：模拟 IoT 设备的 MIPS 大端序程序</li>
+</ul>
+<p><font style="color:rgb(0, 0, 0);">某些路由器固件使用大端序 MIPS。</font></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 组合模式：32位 + 大端序</span></span><br><span class="line">mu = Uc(UC_ARCH_MIPS, UC_MODE_32 + UC_MODE_BIG_ENDIAN)</span><br></pre></td></tr></table></figure>
+
+<h3 id="内存操作-Memory-API-："><a href="#内存操作-Memory-API-：" class="headerlink" title="内存操作(Memory API)："></a>内存操作(Memory API)：</h3><p>Unicorn 模拟器内部没有操作系统的 malloc 或 heap 管理器，我们需要手动管理每一页内存的分配、读写和释放</p>
+<p>Unicorn 的内存操作 API 非常精简，核心只有三个：映射(申请)、写入和读取</p>
+<h4 id="内存映射-申请内存"><a href="#内存映射-申请内存" class="headerlink" title="内存映射(申请内存)"></a>内存映射(申请内存)</h4><p>在 CPU 访问任何内存地址之前，改地址必须先被映射，访问未映射的内存会导致 <code>UC_ERR_READ_UNMAPPED</code> 或 <code>UC_ERR_WRITE_UNMAPPED</code> 异常</p>
+<ul>
+<li>API：<code>uc.mem_map(address, size, perms = UC_PROT_ALL)</code></li>
+<li>address -&gt; 起始基址</li>
+<li>size -&gt; 内存大小，必须是 4KB(0x1000)的整数倍</li>
+<li>perms -&gt; （可选）内存权限，默认可读写执行</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 定义基址和大小</span></span><br><span class="line">ADDRESS = <span class="number">0x400000</span></span><br><span class="line"><span class="comment"># 错误写法：SIZE = 1024 (不是 4KB 倍数，会报错)</span></span><br><span class="line">SIZE = <span class="number">2</span> * <span class="number">1024</span> * <span class="number">1024</span>  <span class="comment"># 正确：2MB</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 申请 2MB 内存，默认权限 rwx (可读可写可执行)</span></span><br><span class="line">mu.mem_map(ADDRESS, SIZE)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 进阶：申请一块只读数据区 (UC_PROT_READ)</span></span><br><span class="line"><span class="comment"># 常用于模拟 .rodata 段</span></span><br><span class="line">DATA_ADDR = <span class="number">0x800000</span></span><br><span class="line">mu.mem_map(DATA_ADDR, <span class="number">0x1000</span>, UC_PROT_READ)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h4 id="内存写入-写入数据"><a href="#内存写入-写入数据" class="headerlink" title="内存写入(写入数据)"></a>内存写入(写入数据)</h4><p>有了内存空间之后，我们可以把 shellcode 填入</p>
+<ul>
+<li>API：<code>uc.mem_write(address, data)</code></li>
+</ul>
+<p>address -&gt; 写入的起始地址；data -&gt; 写入的字符串（bytes）</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 机器码: INC EAX:0x40</span></span><br><span class="line">machine_code = <span class="string">b&#x27;\x40&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 将机器码写入到刚才申请的代码段基址</span></span><br><span class="line">mu.mem_write(ADDRESS, machine_code)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 写入一个字符串到数据段</span></span><br><span class="line">mu.mem_write(DATA_ADDR, <span class="string">b&#x27;hello world&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<h4 id="内存读取-获取结果"><a href="#内存读取-获取结果" class="headerlink" title="内存读取(获取结果):"></a>内存读取(获取结果):</h4><p>在模拟执行技术后，或者在 Hook 回调中，我们通常需要读取内存中的数据来验证计算结果：</p>
+<ul>
+<li>API：<code>uc.mem_read(address, size)</code></li>
+<li>返回 bytearray 对象(可以转为 bytes 或者 str)</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 读取刚才写入的字符串 读取5个字节 -&gt; b&#x27;hello&#x27;</span></span><br><span class="line"></span><br><span class="line">data = mu.mem_read(DATA_ADDR, <span class="number">5</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&#x27;read from memory: <span class="subst">&#123;<span class="built_in">bytes</span>(data)&#125;</span>&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<h4 id="内存权限常量-permessions-："><a href="#内存权限常量-permessions-：" class="headerlink" title="内存权限常量(permessions)："></a>内存权限常量(permessions)：</h4><p>在 mem_map 或 mem_protect 中使用，用于控制内存页的读写执行权限，类似于 linux 的 mprotect</p>
+<table>
+<thead>
+<tr>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">常量名</font></strong></th>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">权限</font></strong></th>
+<th align="left"><strong><font style="color:rgb(37, 40, 39);">说明</font></strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_PROT_READ&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">可读 (r)</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">允许读取数据。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_PROT_WRITE&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">可写 (w)</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">允许写入数据。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_PROT_EXEC&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">可执行 (x)</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">允许 CPU 在此区域执行指令。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_PROT_ALL&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">rwx</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">全权限（默认值）。</font></td>
+</tr>
+<tr>
+<td align="left"><code>**&lt;font style=&quot;color:rgb(169, 60, 93);&quot;&gt;UC_PROT_NONE&lt;/font&gt;**</code></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">无权限</font></td>
+<td align="left"><font style="color:rgb(37, 40, 39);">禁止任何访问。</font></td>
+</tr>
+</tbody></table>
+<p><strong><font style="color:rgb(37, 40, 39);">修改内存权限：</font></strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 将代码段设为“只读可执行”(r-x),模拟程序的.text段属性</span></span><br><span class="line"><span class="comment"># 防止代码在运行中被意外篡改</span></span><br><span class="line"></span><br><span class="line">mu.mem_protect(ADDRESS, SIZE, UC_PROT_READ | UC_PROT_EXEC)</span><br></pre></td></tr></table></figure>
+
+<h4 id="寄存器操作："><a href="#寄存器操作：" class="headerlink" title="寄存器操作："></a>寄存器操作：</h4><p>寄存器是 CPU 的内部工作台，几乎所有的运算指令都依赖于他。</p>
+<p>在 Unicorn 中，我们通过统一的接口来读写不同架构下的数百个寄存器，核心 API 主要是读 read 和写 write</p>
+<h5 id="写寄存器-初始化环境"><a href="#写寄存器-初始化环境" class="headerlink" title="写寄存器(初始化环境)"></a>写寄存器(初始化环境)</h5><p>在开始模拟执行之前，我们通常需要初始化一些关键寄存器：</p>
+<ol>
+<li>指令指针寄存器（PC&#x2F;IP）：虽然 emu_start 会指定入口，但某些跳转指令可能依赖 PC 的当前状态</li>
+<li>栈指针（SP）：如果代码中包含 PUSH&#x2F;POP、CALL&#x2F;RET 等指令，必须确保栈指针指向一块合法可写的内存区域</li>
+<li>通用寄存器：用于传递函数参数或者设置初始状态</li>
+</ol>
+<ul>
+<li>API：<code>uc.reg_write(reg_id, value)</code></li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 模拟x86环境</span></span><br><span class="line"><span class="comment"># 1. 初始化通用寄存器 EAX 为 100</span></span><br><span class="line">mu.reg_write(UC_X86_REG_RAX, <span class="number">100</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 初始化栈指针ESP</span></span><br><span class="line"><span class="comment"># 栈通常是“向下增长”的，所以我们将 ESP 指向栈底（最高地址），减去 4 或 8 是为了留出一点安全边距或对齐</span></span><br><span class="line">STACK_ADDR = <span class="number">0x0</span></span><br><span class="line">STACK_SIZE = <span class="number">1024</span> * <span class="number">1024</span></span><br><span class="line">mu.reg_write(UC_X86_REG_ESP, STACK_ADDR + STACK_SIZE - <span class="number">4</span>)</span><br></pre></td></tr></table></figure>
+
+<h5 id="读寄存器结果（获取结果）"><a href="#读寄存器结果（获取结果）" class="headerlink" title="读寄存器结果（获取结果）"></a>读寄存器结果（获取结果）</h5><p>模拟执行结束之后，或者在 Hook 回调函数中，我们需要读取寄存器的值来检查程序的运行状态或计算结果</p>
+<ul>
+<li>API：<code>uc.reg_read(reg_id)</code>返回类型是 int</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 读取 EAX 的值，查看计算结果</span></span><br><span class="line">eax_val = mu.reg_read(UC_X86_REG_EAX)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;&gt;&gt;&gt; EAX = 0x<span class="subst">&#123;eax_val:x&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 在 Hook 中读取当前的指令指针 RIP (查看执行到了哪一行)</span></span><br><span class="line">rip_val = mu.reg_read(UC_X86_REG_RIP)</span><br></pre></td></tr></table></figure>
+
+<h5 id="常用寄存器常量："><a href="#常用寄存器常量：" class="headerlink" title="常用寄存器常量："></a>常用寄存器常量：</h5><p>Unicorn 为每种架构都定义类海量的寄存器常量，为了方便使用，我们需要导入对应架构的 const 模块</p>
+<h6 id="x86-x64-架构"><a href="#x86-x64-架构" class="headerlink" title="x86&#x2F;x64 架构"></a>x86&#x2F;x64 架构</h6><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> unicorn.x86_const <span class="keyword">import</span>*</span><br><span class="line"></span><br><span class="line"><span class="comment"># 通用寄存器</span></span><br><span class="line">UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ECX ...</span><br><span class="line">UC_X86_REG_RAX, UC_X86_REG_RBX ... (<span class="number">64</span>位)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 关键指针</span></span><br><span class="line"></span><br><span class="line">UC_X86_REG_EIP / UC_X86_REG_RIP  <span class="comment"># 指令指针 (PC)</span></span><br><span class="line">UC_X86_REG_ESP / UC_X86_REG_RSP  <span class="comment"># 栈指针 (Stack)</span></span><br><span class="line">UC_X86_REG_EFLAGS                <span class="comment"># 标志位寄存器</span></span><br></pre></td></tr></table></figure>
+
+<h6 id="ARM"><a href="#ARM" class="headerlink" title="ARM"></a>ARM</h6><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> unicorn.arm_const <span class="keyword">import</span> *</span><br><span class="line"></span><br><span class="line"><span class="comment"># R0 - R15</span></span><br><span class="line">UC_ARM_REG_R0, UC_ARM_REG_R1 ...</span><br><span class="line"></span><br><span class="line"><span class="comment"># 关键别名</span></span><br><span class="line">UC_ARM_REG_PC  <span class="comment"># Program Counter (R15)</span></span><br><span class="line">UC_ARM_REG_SP  <span class="comment"># Stack Pointer (R13)</span></span><br><span class="line">UC_ARM_REG_LR  <span class="comment"># Link Register (R14, 保存返回地址)</span></span><br><span class="line">UC_ARM_REG_CPSR <span class="comment"># 状态寄存器</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h6 id="ARM64-架构"><a href="#ARM64-架构" class="headerlink" title="ARM64 架构"></a>ARM64 架构</h6><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> unicorn.arm64_const <span class="keyword">import</span> *</span><br><span class="line"></span><br><span class="line"><span class="comment"># X0 - X30</span></span><br><span class="line">UC_ARM64_REG_X0 ...</span><br><span class="line"></span><br><span class="line"><span class="comment"># 关键指针</span></span><br><span class="line">UC_ARM64_REG_PC</span><br><span class="line">UC_ARM64_REG_SP</span><br><span class="line">UC_ARM64_REG_LR  <span class="comment"># Link Register (X30)</span></span><br></pre></td></tr></table></figure>
+
+<h5 id="执行控制-Execution-API"><a href="#执行控制-Execution-API" class="headerlink" title="执行控制(Execution API)"></a>执行控制(Execution API)</h5><p>当内存和寄存器都准备就绪之后就可以进行执行操作了</p>
+<h6 id="begin-int-：起始地址，CPU-将从这里提取第一条指令"><a href="#begin-int-：起始地址，CPU-将从这里提取第一条指令" class="headerlink" title="begin(int)：起始地址，CPU 将从这里提取第一条指令"></a>begin(int)：起始地址，CPU 将从这里提取第一条指令</h6><h6 id="end-int-：结束地址"><a href="#end-int-：结束地址" class="headerlink" title="end(int)：结束地址"></a>end(int)：结束地址</h6><p>Unicorn 的执行范围是 [begin, end)，左闭右开</p>
+<p>模拟会在 PC 到达 end 地址之前停止，也就是说，位于 end 地址上的指令不会被执行</p>
+<p>通常我们将 end 设置为代码段的末尾地址</p>
+<h6 id="timeout-int-可选-：超时时间-单位-微秒"><a href="#timeout-int-可选-：超时时间-单位-微秒" class="headerlink" title="timeout(int 可选)：超时时间(单位&#x2F;微秒)"></a>timeout(int 可选)：超时时间(单位&#x2F;微秒)</h6><p>用于防止死循环，如果设置为 0，则表示无限等待，直到 end 或者崩溃，0 一般是默认</p>
+<p>1000 微秒 &#x3D; 1 毫秒；1000000 微秒 &#x3D; 1 秒</p>
+<h6 id="count-int-可选-：指令计数："><a href="#count-int-可选-：指令计数：" class="headerlink" title="count(int 可选)：指令计数："></a>count(int 可选)：指令计数：</h6><p>执行要执行的汇编指令条数</p>
+<p>如果设置为 1，相当于单步调试</p>
+<p>如果设置为 0，默认为 0，则不限制数量，直到遇到 end</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">ADDRESS = <span class="number">0x400000</span>  <span class="comment"># 代码基址</span></span><br><span class="line">CODE_LEN = <span class="number">2</span> * <span class="number">1024</span> * <span class="number">1024</span>      <span class="comment"># 代码长度</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 场景 A: 正常执行所有代码</span></span><br><span class="line"><span class="comment"># 从头跑到尾，没有时间限制</span></span><br><span class="line">mu.emu_start(ADDRESS, ADDRESS + CODE_LEN)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 场景 B: 防止死循环 (设置 2秒 超时)</span></span><br><span class="line"><span class="comment"># 如果代码里有 while(1)，2秒后会自动抛出 UC_ERR_TIMEOUT 异常</span></span><br><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    mu.emu_start(ADDRESS, ADDRESS + CODE_LEN, timeout=<span class="number">2</span> * <span class="number">1000</span> * <span class="number">1000</span>)</span><br><span class="line"><span class="keyword">except</span> UcError <span class="keyword">as</span> e:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;Execution stopped: <span class="subst">&#123;e&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 场景 C: 单步执行 (只跑第一条指令)</span></span><br><span class="line"><span class="comment"># 无论 end 设多大，跑完 1 条指令后立即暂停</span></span><br><span class="line">mu.emu_start(ADDRESS, ADDRESS + CODE_LEN, count=<span class="number">1</span>)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h5 id="停止执行："><a href="#停止执行：" class="headerlink" title="停止执行："></a>停止执行：</h5><p>在某些情况下，例如 Hook 回调函数中加测到了某个特定条件，或者想要实现断点功能，我们需要中途强行停止模拟</p>
+<ul>
+<li>API：<code>uc.emu_stop()</code></li>
+<li>作用：立即终止当前的 emu_start 过程，控制权返回给 python 脚本的下一行代码</li>
+</ul>
+<p>emu_stop 通常配合 hook 使用：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 这是一个 Hook 回调函数 (后面会详细讲)</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">hook_code</span>(<span class="params">uc, address, size, user_data</span>):</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;&gt;&gt;&gt; Tracing instruction at 0x<span class="subst">&#123;address:x&#125;</span>&quot;</span>)</span><br><span class="line">    </span><br><span class="line">    <span class="comment"># 如果执行到了 0x1000020，强制停止</span></span><br><span class="line">    <span class="keyword">if</span> address == <span class="number">0x1000020</span>:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;&gt;&gt;&gt; Breakpoint hit! Stopping emulation.&quot;</span>)</span><br><span class="line">        uc.emu_stop()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 注册 Hook，然后启动</span></span><br><span class="line"></span><br><span class="line">mu.emu_start(ADDRESS, ADDRESS + CODE_LEN)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;&gt;&gt;&gt; Emulation finished or stopped by hook.&quot;</span>)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h4 id="初探-Hook-机制"><a href="#初探-Hook-机制" class="headerlink" title="初探 Hook 机制"></a>初探 Hook 机制</h4><p>如果说 emu_start 是让程序跑起来，那么 Hook 就是让程序透明化</p>
+<p>Hook 是 Unicorn 最强大的特性之一，它允许我们在执行的过程中插入自定义的回调函数(callback)，这相当于在 CPU 内部安装了无数个监控探头</p>
+<p>通过 Hook，我们可以实现：</p>
+<ol>
+<li>指令追踪：打印每一条正在执行的汇编指令</li>
+<li>内存监控：监测程序是否非法读写了内存</li>
+<li>断点调试：在特定地址暂停执行</li>
+<li>补丁&#x2F;Fuzz：动态修改寄存器或内存数据</li>
+</ol>
+<h5 id="注册-hook（安装监控）"><a href="#注册-hook（安装监控）" class="headerlink" title="注册 hook（安装监控）"></a>注册 hook（安装监控）</h5><ul>
+<li>API：<code>uc.hook_add(hook_type, callback, user_data=None, begin=1, end=0)</code></li>
+<li>hook_type：监控类型（如指令执行，内存读写，中断等）</li>
+<li>callback：触发时调用的 python 函数</li>
+<li>user_data：可选，传递给会跳函数的额外数据</li>
+<li>begin，end：可选，仅监控此地址范围内的时间，默认监控全局</li>
+<li>API：<code>uc.hook_del(hook_handle)</code>-&gt;删除已注册的 hook</li>
+</ul>
+<h5 id="常用的-hook-类型与回调写法："><a href="#常用的-hook-类型与回调写法：" class="headerlink" title="常用的 hook 类型与回调写法："></a>常用的 hook 类型与回调写法：</h5><p>Unicorn 的 hook 系统非常灵活，以下是三种最基础：</p>
+<h6 id="类型-A：指令集-Hook（UC-HOOK-CODE）"><a href="#类型-A：指令集-Hook（UC-HOOK-CODE）" class="headerlink" title="类型 A：指令集 Hook（UC_HOOK_CODE）"></a>类型 A：指令集 Hook（UC_HOOK_CODE）</h6><ul>
+<li>作用：没执行一跳汇编指令之前，都会触发一次回调</li>
+<li>场景：用于打印执行轨迹，统计指令覆盖率，或者在特定地址进行 patch</li>
+<li>全局指令 Hook 会显著降低模拟速度，一般配合 start 和 end 限定范围</li>
+</ul>
+<p>回调函数签名：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">hook_code</span>(<span class="params">uc, address, size, user_data</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    uc:        Unicorn 引擎实例</span></span><br><span class="line"><span class="string">    address:   当前即将执行的指令地址</span></span><br><span class="line"><span class="string">    size:      当前指令的长度 (字节)</span></span><br><span class="line"><span class="string">    user_data: hook_add 时传入的额外数据 (可以是任意对象)</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;&gt;&gt;&gt; Tracing instruction at 0x<span class="subst">&#123;address:x&#125;</span>, instruction size = <span class="subst">&#123;size&#125;</span>&quot;</span>)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>注册实例：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 监控所有代码的执行 (全局)</span></span><br><span class="line">mu.hook_add(UC_HOOK_CODE, hook_code)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 仅监控特定范围 (例如仅监控某个函数内部)</span></span><br><span class="line"><span class="comment"># begin: 起始地址, end: 结束地址</span></span><br><span class="line">mu.hook_add(UC_HOOK_CODE, hook_code, begin=<span class="number">0x400000</span>, end=<span class="number">0x400008</span>)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h6 id="类型-B：内存级-Hook（UC-HOOK-MEM-）"><a href="#类型-B：内存级-Hook（UC-HOOK-MEM-）" class="headerlink" title="类型 B：内存级 Hook（UC_HOOK_MEM*）"></a>类型 B：内存级 Hook（UC_HOOK_MEM*）</h6><ul>
+<li>作用：当 CPU 尝试读取、写入或获取内存指令时触发</li>
+<li>常量组合：</li>
+</ul>
+<ol>
+<li><code>UC_HOOK_MEM_READ</code>: 有效内存读取。</li>
+<li><code>UC_HOOK_MEM_WRITE</code>: 有效内存写入。</li>
+<li><code>UC_HOOK_MEM_UNMAPPED</code>: 访问了未映射（非法）的内存。这是捕获 Crash 的核心手段。</li>
+</ol>
+<p>回调函数签名：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">hook_mem_access</span>(<span class="params">uc, access, address, size, value, user_data</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    access:  访问类型 (如 UC_MEM_READ, UC_MEM_WRITE, UC_MEM_READ_UNMAPPED)</span></span><br><span class="line"><span class="string">    address: 正在访问的内存地址</span></span><br><span class="line"><span class="string">    size:    读写的数据长度</span></span><br><span class="line"><span class="string">    value:   正在写入的数据值 (仅在 WRITE 类操作时有效，READ 时通常为 0)</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">if</span> access == UC_MEM_WRITE:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;&gt;&gt;&gt; Memory WRITE at 0x<span class="subst">&#123;address:x&#125;</span>, size=<span class="subst">&#123;size&#125;</span>, value=0x<span class="subst">&#123;value:x&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;&gt;&gt;&gt; Memory READ at 0x<span class="subst">&#123;address:x&#125;</span>, size=<span class="subst">&#123;size&#125;</span>&quot;</span>)</span><br><span class="line">        </span><br><span class="line">    <span class="comment"># 对于 UNMAPPED 类型的 Hook：</span></span><br><span class="line">    <span class="comment"># 返回 True  -&gt; 忽略错误，跳过该指令继续执行 (非常危险，通常用于 Fuzz)</span></span><br><span class="line">    <span class="comment"># 返回 False -&gt; 停止模拟，抛出 UcError 异常 (默认行为)</span></span><br><span class="line">    <span class="keyword">return</span> <span class="literal">False</span> </span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>注册示例<font style="color:rgb(0, 0, 0);">：</font></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 同时监控内存读取和写入</span></span><br><span class="line">mu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, hook_mem_access)</span><br></pre></td></tr></table></figure>
+
+<h6 id="类型-C：系统调用-Hook（Syscall-Handling）"><a href="#类型-C：系统调用-Hook（Syscall-Handling）" class="headerlink" title="类型 C：系统调用 Hook（Syscall Handling）:"></a>类型 C：系统调用 Hook（Syscall Handling）:</h6><p>这里是 Unicorn 最容易踩坑的地方，虽然我们直觉上认为系统调用是一种中断，但在 Unicorn 的实现中，不同架构和指令触发 Hook 的机制完全不同。</p>
+<p>很多人认为 UC_HOOK_INTR 可以捕获所有系统调用，但事实上 <code>UC_HOOK_INTR</code> 只能捕获 int 0x80 中断，我们也称之为 x86 的软中断。对于现代 x64linux 程序使用的 syscall 指令，他并不会触发中断 Hook</p>
+<p><font style="color:rgb(0, 0, 0);">针对</font> syscall 指令，我们必须使用 <code>UC_HOOK_INSN</code>（指令特定 Hook），</p>
+<p>并指定指令 ID 为 <code>UC_X86_INS_SYSCALL</code></p>
+<table>
+<thead>
+<tr>
+<th align="left">架构 &#x2F; 指令</th>
+<th align="left">触发的 Hook 类型</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">x86 (32-bit) &#x2F;<code>int 0x80</code></td>
+<td align="left"><code>UC_HOOK_INTR</code></td>
+<td align="left">属于软中断，走中断回调。</td>
+</tr>
+<tr>
+<td align="left">x64 (64-bit) &#x2F;<code>syscall</code></td>
+<td align="left"><code>UC_HOOK_INSN</code></td>
+<td align="left">属于特殊指令，需绑定<code>UC_X86_INS_SYSCALL</code></td>
+</tr>
+</tbody></table>
+<p><strong>针对 x64syscall 的 Hook 写法：</strong></p>
+<p>回调函数签名与普通 Hook 不同，它不接收 address 和 size 参数，因为指令本身已经确定了：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">hook_syscall</span>(<span class="params">uc, user_data</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    针对 syscall 指令的回调</span></span><br><span class="line"><span class="string">    注意：没有 address, size 参数</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line">    <span class="comment"># 读取系统调用号 (x64 Linux 传参规则)</span></span><br><span class="line">    rax = uc.reg_read(UC_X86_REG_RAX)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;[SYSCALL] Triggered syscall number: <span class="subst">&#123;rax&#125;</span>&quot;</span>)</span><br><span class="line">    </span><br><span class="line">    <span class="comment"># 在这里模拟内核逻辑...</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 注册 Hook</span></span><br><span class="line"><span class="comment"># 参数 6: 必须指定为 UC_X86_INS_SYSCALL</span></span><br><span class="line">mu.hook_add(UC_HOOK_INSN, hook_syscall, <span class="literal">None</span>, <span class="number">1</span>, <span class="number">0</span>, UC_X86_INS_SYSCALL)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p><strong>2. 针对 x86</strong><code>**int 0x80**</code><strong>的 Hook 写****法</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">hook_intr</span>(<span class="params">uc, intno, user_data</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    针对 int 0x80 的回调</span></span><br><span class="line"><span class="string">    intno: 中断号 (通常为 0x80)</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">if</span> intno == <span class="number">0x80</span>:</span><br><span class="line">        eax = uc.reg_read(UC_X86_REG_EAX)</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;[INT 0x80] Triggered syscall number: <span class="subst">&#123;eax&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 注册 Hook</span></span><br><span class="line">mu.hook_add(UC_HOOK_INTR, hook_intr)</span><br></pre></td></tr></table></figure>
+
+<h4 id="编写一个-x86-模拟器："><a href="#编写一个-x86-模拟器：" class="headerlink" title="编写一个 x86 模拟器："></a>编写一个 x86 模拟器：</h4><p>我们学习了上面的知识，接下来，我们把上面的知识串起来，将其编写为一个完成的 Unicorn 脚本</p>
+<p>我们将从 0 编写一个 x86 的 32 位虚拟环境，并让它执行一跳最简单的汇编指令：INC EAX-&gt;将 EAX 的值+1</p>
+<ol>
+<li>构建一个 32 位的 x86 模拟器</li>
+<li>在内存 0x400000 处写入机器码 0x40，对应汇编 INC EAX</li>
+<li>将寄存器 EAX 的初始值设置成 100</li>
+<li>执行模拟后，验证 EAX 的值是否变成了 101</li>
+</ol>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> unicorn <span class="keyword">import</span>*</span><br><span class="line"><span class="keyword">from</span> unicorn.x86_const <span class="keyword">import</span>*</span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 定义配置常量：</span></span><br><span class="line"><span class="comment"># x86-shellcode:INC EAX -&gt; 0x40</span></span><br><span class="line">X86_CODE32 = <span class="string">b&#x27;\x40&#x27;</span>             <span class="comment"># INC EAX</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 内存布局</span></span><br><span class="line">ADDRESS = <span class="number">0x1000000</span>              <span class="comment"># 代码段基址</span></span><br><span class="line">MEM_SIZE = <span class="number">2</span> * <span class="number">1024</span> * <span class="number">1024</span>       <span class="comment"># 申请了 2MB 内存</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">test_x86</span>():</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;[+][+][+]Unicorn x86-32 demo start&#x27;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 初始化</span></span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        mu = Uc(UC_ARCH_X86, UC_MODE_32)               <span class="comment"># 初始化一个x86的32为模拟器</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 3. 映射内存</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;[=] Mapping memory at 0x<span class="subst">&#123;ADDRESS:x&#125;</span>, size=<span class="subst">&#123;MEM_SIZE&#125;</span> bytes&quot;</span>)</span><br><span class="line">        mu.mem_map(ADDRESS, MEM_SIZE)                 </span><br><span class="line"></span><br><span class="line">        <span class="comment"># 4. 写入数据</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;[=] Writing machine code to 0x<span class="subst">&#123;ADDRESS:x&#125;</span>&quot;</span>)</span><br><span class="line">        mu.mem_write(ADDRESS, X86_CODE32)              <span class="comment"># 将内存码写入到内存基址</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 5. 设置环境</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[=] Setting EAX = 100&quot;</span>)</span><br><span class="line">        mu.reg_write(UC_X86_REG_EAX, <span class="number">100</span>)              <span class="comment"># 将寄存器EAX初始化为100</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 6. 开始执行</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[=] Start&quot;</span>)</span><br><span class="line">        mu.emu_start(ADDRESS, ADDRESS + <span class="built_in">len</span>(X86_CODE32))</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[*] Emulation done.&quot;</span>)</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 7. 验证结果</span></span><br><span class="line">        r_eax = mu.reg_read(UC_X86_REG_EAX)             <span class="comment"># 读取 eax 的值</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;&gt;&gt;&gt; Result: EAX = <span class="subst">&#123;r_eax&#125;</span>&quot;</span>)</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">if</span> r_eax == <span class="number">101</span>:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">&quot;&gt;&gt;&gt; SUCCESS! (100 + 1 = 101)&quot;</span>)</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">&quot;&gt;&gt;&gt; FAILED!&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">except</span> UcError <span class="keyword">as</span> e:</span><br><span class="line">        <span class="comment"># 异常处理：捕获 Unicorn 内部错误（如内存未映射、非法指令等）</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;ERROR: <span class="subst">&#123;e&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">test_x86()</span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="/HFTTC.github.io/images/android/unicorn/002.png"></p>
+<p><strong><font style="color:rgb(37, 40, 39);">异常处理 (Error Handling)</font></strong></p>
+<p>在代码中我们使用了 <code>try...except UcError</code> 结构。这是编写 Unicorn 脚本的最佳实践。</p>
+<p>如果我们在 <code>mem_map</code> 时传入了非 4KB 对齐的大小，或者试图执行未写入指令的内存区域，Unicorn 会抛出 UcError。</p>
+<p>常见错误代码：</p>
+<ul>
+<li><code>UC_ERR_READ_UNMAPPED</code>: 读取了未映射的内存。</li>
+<li><code>UC_ERR_FETCH_UNMAPPED</code>: 试图执行未映射区域的代码（通常是 EIP 跑飞了）。</li>
+<li><code>UC_ERR_INSN_INVALID</code>: 遇到了无法解析的非法指令。</li>
+</ul>
+
+    </div>
+    <footer class="article-footer">
+        <a class="article-category-link" href="/HFTTC.github.io/categories/Notes/" title="Notes" data-aos="zoom-in">Notes</a>
+
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+    <div class="article-nav-link-wrap right">
+        <img data-src="/HFTTC.github.io/images/android/covers/ollvm.jpg" data-sizes="auto" alt="OLLVM 代码混淆与还原" class="lazyload">
+      <a href="/HFTTC.github.io/2026/12/08/ollvm/" aria-label="后一篇: OLLVM 代码混淆与还原"  title="后一篇: OLLVM 代码混淆与还原"></a>
+      <div class="article-nav-caption">后一篇</div>
+      <h3 class="article-nav-title">
+          OLLVM 代码混淆与还原
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+  <section id="comments" data-aos="fade-up">
+    <div class="comment-header">
+        
+      <h2 class="comment-title">说些什么吧！</h2>
+      <div class="comment-selector">
+        <div class="comment-selector-wrap">
+            <div class="selector-item" data-selector="utterances">
+              <span>utterances</span>
+            </div>
+        </div>
+      </div>
+    </div>
+    <div class="comment-content">
+          <div class="comment utterances-comment" data-aos="fade-up"
+            id="utterances-comment">
+          </div>
+    </div>
+  </section>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      HFTTC
+    </div>
+      <div>
+        基于&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        326.6k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        26:41
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">总访问量&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">总访客量&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">文章目录</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#Unicorn-%E7%AE%80%E4%BB%8B%EF%BC%9A"><span class="toc-number">1.</span> <span class="toc-text">Unicorn 简介：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%EF%BC%9A"><span class="toc-number">1.1.</span> <span class="toc-text">环境准备：</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Unicorn-%E5%9F%BA%E7%A1%80%E5%AD%A6%E4%B9%A0%EF%BC%9A"><span class="toc-number">2.</span> <span class="toc-text">Unicorn 基础学习：</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%94%E4%B8%AA%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9E%8B%EF%BC%9A"><span class="toc-number">2.1.</span> <span class="toc-text">五个核心模型：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Initialize-%E5%88%9D%E5%A7%8B%E5%8C%96%EF%BC%9A"><span class="toc-number">2.1.1.</span> <span class="toc-text">Initialize 初始化：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%98%A0%E5%B0%84%E5%86%85%E5%AD%98-Map-Memory"><span class="toc-number">2.1.2.</span> <span class="toc-text">映射内存(Map Memory)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%99%E5%85%A5%E6%95%B0%E6%8D%AE-Write-Data"><span class="toc-number">2.1.3.</span> <span class="toc-text">写入数据(Write Data)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E7%8E%AF%E5%A2%83-Setup-Context"><span class="toc-number">2.1.4.</span> <span class="toc-text">设置环境(Setup Context)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E6%89%A7%E8%A1%8C-Start-Emulation"><span class="toc-number">2.1.5.</span> <span class="toc-text">开始执行(Start Emulation)</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E4%BD%93%E7%B3%BB%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.2.</span> <span class="toc-text">初始化与体系常量：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E4%BE%8B%E5%8C%96%E5%BC%95%E6%93%8E%EF%BC%9A"><span class="toc-number">2.2.1.</span> <span class="toc-text">实例化引擎：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%9E%B6%E6%9E%84%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.2.2.</span> <span class="toc-text">常用架构常量：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%A8%A1%E5%BC%8F%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.2.3.</span> <span class="toc-text">常用模式常量：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E7%BB%84%E5%90%88%E7%A4%BA%E4%BE%8B"><span class="toc-number">2.2.4.</span> <span class="toc-text">实战组合示例</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E6%93%8D%E4%BD%9C-Memory-API-%EF%BC%9A"><span class="toc-number">2.3.</span> <span class="toc-text">内存操作(Memory API)：</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84-%E7%94%B3%E8%AF%B7%E5%86%85%E5%AD%98"><span class="toc-number">2.3.1.</span> <span class="toc-text">内存映射(申请内存)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E5%86%99%E5%85%A5-%E5%86%99%E5%85%A5%E6%95%B0%E6%8D%AE"><span class="toc-number">2.3.2.</span> <span class="toc-text">内存写入(写入数据)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E8%AF%BB%E5%8F%96-%E8%8E%B7%E5%8F%96%E7%BB%93%E6%9E%9C"><span class="toc-number">2.3.3.</span> <span class="toc-text">内存读取(获取结果):</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E6%9D%83%E9%99%90%E5%B8%B8%E9%87%8F-permessions-%EF%BC%9A"><span class="toc-number">2.3.4.</span> <span class="toc-text">内存权限常量(permessions)：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AF%84%E5%AD%98%E5%99%A8%E6%93%8D%E4%BD%9C%EF%BC%9A"><span class="toc-number">2.3.5.</span> <span class="toc-text">寄存器操作：</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%86%99%E5%AF%84%E5%AD%98%E5%99%A8-%E5%88%9D%E5%A7%8B%E5%8C%96%E7%8E%AF%E5%A2%83"><span class="toc-number">2.3.5.1.</span> <span class="toc-text">写寄存器(初始化环境)</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AF%BB%E5%AF%84%E5%AD%98%E5%99%A8%E7%BB%93%E6%9E%9C%EF%BC%88%E8%8E%B7%E5%8F%96%E7%BB%93%E6%9E%9C%EF%BC%89"><span class="toc-number">2.3.5.2.</span> <span class="toc-text">读寄存器结果（获取结果）</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%AF%84%E5%AD%98%E5%99%A8%E5%B8%B8%E9%87%8F%EF%BC%9A"><span class="toc-number">2.3.5.3.</span> <span class="toc-text">常用寄存器常量：</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#x86-x64-%E6%9E%B6%E6%9E%84"><span class="toc-number">2.3.5.3.1.</span> <span class="toc-text">x86&#x2F;x64 架构</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#ARM"><span class="toc-number">2.3.5.3.2.</span> <span class="toc-text">ARM</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#ARM64-%E6%9E%B6%E6%9E%84"><span class="toc-number">2.3.5.3.3.</span> <span class="toc-text">ARM64 架构</span></a></li></ol></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E6%8E%A7%E5%88%B6-Execution-API"><span class="toc-number">2.3.5.4.</span> <span class="toc-text">执行控制(Execution API)</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#begin-int-%EF%BC%9A%E8%B5%B7%E5%A7%8B%E5%9C%B0%E5%9D%80%EF%BC%8CCPU-%E5%B0%86%E4%BB%8E%E8%BF%99%E9%87%8C%E6%8F%90%E5%8F%96%E7%AC%AC%E4%B8%80%E6%9D%A1%E6%8C%87%E4%BB%A4"><span class="toc-number">2.3.5.4.1.</span> <span class="toc-text">begin(int)：起始地址，CPU 将从这里提取第一条指令</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#end-int-%EF%BC%9A%E7%BB%93%E6%9D%9F%E5%9C%B0%E5%9D%80"><span class="toc-number">2.3.5.4.2.</span> <span class="toc-text">end(int)：结束地址</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#timeout-int-%E5%8F%AF%E9%80%89-%EF%BC%9A%E8%B6%85%E6%97%B6%E6%97%B6%E9%97%B4-%E5%8D%95%E4%BD%8D-%E5%BE%AE%E7%A7%92"><span class="toc-number">2.3.5.4.3.</span> <span class="toc-text">timeout(int 可选)：超时时间(单位&#x2F;微秒)</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#count-int-%E5%8F%AF%E9%80%89-%EF%BC%9A%E6%8C%87%E4%BB%A4%E8%AE%A1%E6%95%B0%EF%BC%9A"><span class="toc-number">2.3.5.4.4.</span> <span class="toc-text">count(int 可选)：指令计数：</span></a></li></ol></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%81%9C%E6%AD%A2%E6%89%A7%E8%A1%8C%EF%BC%9A"><span class="toc-number">2.3.5.5.</span> <span class="toc-text">停止执行：</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%88%9D%E6%8E%A2-Hook-%E6%9C%BA%E5%88%B6"><span class="toc-number">2.3.6.</span> <span class="toc-text">初探 Hook 机制</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%B3%A8%E5%86%8C-hook%EF%BC%88%E5%AE%89%E8%A3%85%E7%9B%91%E6%8E%A7%EF%BC%89"><span class="toc-number">2.3.6.1.</span> <span class="toc-text">注册 hook（安装监控）</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E7%9A%84-hook-%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%9B%9E%E8%B0%83%E5%86%99%E6%B3%95%EF%BC%9A"><span class="toc-number">2.3.6.2.</span> <span class="toc-text">常用的 hook 类型与回调写法：</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B-A%EF%BC%9A%E6%8C%87%E4%BB%A4%E9%9B%86-Hook%EF%BC%88UC-HOOK-CODE%EF%BC%89"><span class="toc-number">2.3.6.2.1.</span> <span class="toc-text">类型 A：指令集 Hook（UC_HOOK_CODE）</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B-B%EF%BC%9A%E5%86%85%E5%AD%98%E7%BA%A7-Hook%EF%BC%88UC-HOOK-MEM-%EF%BC%89"><span class="toc-number">2.3.6.2.2.</span> <span class="toc-text">类型 B：内存级 Hook（UC_HOOK_MEM*）</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B-C%EF%BC%9A%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8-Hook%EF%BC%88Syscall-Handling%EF%BC%89"><span class="toc-number">2.3.6.2.3.</span> <span class="toc-text">类型 C：系统调用 Hook（Syscall Handling）:</span></a></li></ol></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E4%B8%80%E4%B8%AA-x86-%E6%A8%A1%E6%8B%9F%E5%99%A8%EF%BC%9A"><span class="toc-number">2.3.7.</span> <span class="toc-text">编写一个 x86 模拟器：</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/HFTTC.github.io/avatar/head.jpg" data-sizes="auto" alt="HFTTC" class="lazyload">
+  <div class="sidebar-author-name">HFTTC</div>
+  <div class="sidebar-description">心之所向，无问西东</div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>文章</div>
+    <div class="sidebar-state-number">163</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+    <div class="icon-github sidebar-social-icon">
+      <a href=https://github.com/IDCM-svg itemprop="url" target="_blank" aria-label="github" rel="noopener nofollow noreferrer"></a>
+    </div>
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/" aria-label="首页"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">首页</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/catalog" aria-label="目录"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">目录</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/notice" aria-label="公告"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">公告</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/friend" aria-label="友链"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">友链</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/archives" aria-label="归档"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">归档</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/HFTTC.github.io/about" aria-label="关于"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">关于</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+      <div class="site-search">
+        <div class="reimu-popup popup">
+          <div class="reimu-search">
+            <div class="reimu-search-input-icon"></div>
+            <div id="reimu-search-input"></div>
+            <div class="popup-btn-close"></div>
+          </div>
+          <div class="reimu-results">
+            <div id="reimu-stats"></div>
+            <div id="reimu-hits"></div>
+            <div id="reimu-pagination" class="reimu-pagination"></div>
+          </div>
+          <img class="reimu-bg" src="/HFTTC.github.io/images/reimu.png" loading="lazy" decoding="async" fetchpriority="low"/>
+        </div>
+      </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="/HFTTC.github.io/js/lazyload-local.js"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/HFTTC.github.io/js/script.js"></script>
+
+<script>
+  window.__REIMU_MASCOT_SRC__ = '/HFTTC.github.io/images/reimu.png';
+  window.__REIMU_TAICHI_SRC__ = '/HFTTC.github.io/images/taichi.png';
+  window.__REIMU_ROOT__ = '/HFTTC.github.io/';
+  window.__REIMU_ACHIEVEMENTS__ = {"total":163,"categories":[{"key":"catalog","title":"知识总目录","total":163,"paths":["2026/08/29/CVE-2018-5767(Tenda AC15 15.03.1.16_multi)","2026/05/23/Alloc_to_Stack&ArbitaryAlloc","2026/05/23/Heap与Bins命令","2026/05/23/FastbinDOUBLEFREE","2026/05/23/HouseOfRabbit","2026/05/23/IO_FILE结构分析","2026/05/23/IO_FILE之FSOP链","2026/05/23/One-gadgets","2026/06/19/PHP-PWN d3ctf2024-pwnshell","2026/07/26/PWN-新生基础知识-1","2026/06/19/Pwn.college-Kernel-1-6","2026/08/05/PWN-新生基础知识-2","2026/06/19/SCTF2026 slang","2026/08/27/PWN-新生基础知识-3","2026/05/23/SSPLeak_libc2.27","2026/05/23/SetContentShellcode","2026/05/23/Shellcode利用原理及方法","2026/05/23/SetContentORWlibc-2.27","2026/05/23/TcachebinAttack基本介绍","2026/05/23/TcachePoisoning","2026/05/23/Tcachedup","2026/05/23/UnSortedbin_leak_libc_base","2026/09/29/Vivotek 摄像头 HTTP 缓冲区溢出漏洞","2026/06/09/[2024CISCN 初赛]ez_heap","2026/05/23/VMpwn","2026/06/09/[CISCN 2023] 烧烤摊儿","2026/06/09/[CISCN 2022 华东北]bigduck-2.33双打法","2026/05/23/fastbin错位伪造","2026/06/09/[CISCN 2023]StrangeTalkBot","2026/08/05/l3akctf2026","2026/05/23/libc_start_main","2026/05/23/main_arena结构","2026/08/05/lexington-informatics-tournament-ctf-2026","2026/05/23/realloc_hook劫持篡改gadgets","2026/08/05/nepctf-2026-pwn","2026/05/23/ret2textret2syscallret2libc","2026/06/19/ret2usr_smep绕过_kpti绕过 QWB2018-core","2026/05/23/一些常用函数的调用总结","2026/05/23/两种方法计算main_arena和environ之间的偏移","2026/05/23/内存空间的开辟与释放","2026/05/23/什么是Fork","2026/05/23/关于是否进行栈对齐的分析","2026/05/23/对于got和hook的讨论","2026/05/23/堆利用的总结--_","2026/05/23/堆利用_glibc内存管理","2026/05/23/可见字符shellcode","2026/05/23/栈保护全开的攻击手法(例)","2026/05/23/对于send和sendline的思考","2026/08/26/第九届宁波市网络安全&西湖论剑pwn-2026","2026/08/17/湾区杯2025-pwn","2026/05/23/特殊的栈溢出-整数溢出","2026/09/26/简单的MySQL注入","2026/05/23/绕过防御之击败PIE保护","2026/05/23/绕过防御之击败canary保护","2026/08/27/网鼎杯2024半决赛pwn","2026/08/12/西湖论剑 2025-pwn","2026/07/14/记一道朋友给的练习题","2026/08/10/黄鹤杯2026-pwn","2026/05/23/ARM-PWN/ROPEmporiumARMx32","2026/05/23/ARM-PWN/Shanghai2018_baby_arm","2026/05/23/C++PWN/[长城杯2024]novel1","2026/05/23/C++PWN/index","2026/05/23/ARM-PWN/index","2026/05/23/ChunkExtend&Overlapping/Overlap2.23libc例题","2026/05/23/C++PWN/[长城杯2024]anote","2026/05/23/ChunkExtend&Overlapping/index","2026/05/23/GO-PWN/[CISCN2023]shellwego","2026/05/23/HouseOfBotcake/index","2026/05/23/HouseOfBotcake/[CISCN2022]华东北赛区blueNSS","2026/05/23/HouseOfBanana/CTFSHOW_元旦水友杯_2024_Heap_Harmony_Festivity","2026/05/23/HouseOfCat/index","2026/05/23/GO-PWN/[CISCN2024]gostack","2026/05/23/HouseOfEinherjar/index","2026/05/23/HouseOfBanana/index","2026/05/23/HouseOfCat/[强网杯2022]HouseofCat","2026/05/23/HouseOfEinherjar/CTFHubHouseofEinherjar","2026/05/23/HouseOfEmma/index","2026/05/23/HouseOfForce（topchunk）/HouseOfForce例题","2026/05/23/HouseOfEmma/[湖湘杯2021]house_of_emma","2026/05/23/HouseOfForce（topchunk）/index","2026/05/23/HouseOfKiwi/index","2026/05/23/HouseOfMuney/[CISCN2023]muney","2026/05/23/HouseofApple2libc-2.35/index","2026/05/23/HouseofApple2libc-2.35/LitCTF2024heap-2.35","2026/05/23/HouseOfMuney/index","2026/05/23/HouseOfKiwi/nepctf-2021NULL_FXCK","2026/05/23/House_of_Spirit（FastbinAttack）/libc-2.35","2026/05/23/House_of_Spirit（FastbinAttack）/LCTF_2016Pwn200","2026/05/23/HouseofOrangeglibc-2.23/houseoforange_hitcon_2016","2026/05/23/House_of_Spirit（FastbinAttack）/index","2026/05/23/HouseofOrangeglibc-2.23/index","2026/05/23/HouseofRoman/de1ctf_2019_weapon","2026/05/23/HouseofRoman/index","2026/05/23/IO_2_1_stdout泄露libc/index","2026/05/23/KernelPWN/index","2026/05/23/HouseofRoman/npuctf_2020_bad_guy","2026/05/23/IO_2_1_stdout泄露libc/[2021长城杯]K1ng_in_h3Ap_I","2026/05/23/KernelPWN/[CISCN2017]kernel-babydriver","2026/06/09/LLVM-PWN/LLVM-PWN环境搭建与gdb调试","2026/05/23/LargebinAttack/index","2026/05/23/KernelPWN/初识KernelPWN","2026/06/09/LLVM-PWN/CISCN-2021 satool","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-NULLTcachebin","2026/05/23/LargebinAttack/0ctf_2018_heapstorm2","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-ONE例题分析","2026/05/23/PolarisCTF_2026_WEBPWN/httpd","2026/05/23/PolarisCTF_2026_WEBPWN/index","2026/05/23/SROP利用技巧/SROP链利用","2026/05/23/Off-By-One漏洞原理及利用/index","2026/05/23/SROP利用技巧/ORW+栈迁移SROP","2026/05/23/PolarisCTF_2026_WEBPWN/mini-mqtt","2026/05/23/SROP利用技巧/index","2026/05/23/Protobuf脱壳二进制/[CISCN2024]ez_buf","2026/05/23/SROP利用技巧/栈迁移SROP","2026/05/23/SeccompOrw读写权限漏洞利用/index","2026/05/23/Protobuf脱壳二进制/index","2026/05/23/SmallbinAttack/index","2026/05/23/SeccompOrw读写权限漏洞利用/pwnable.tworw例题","2026/05/23/Tcache_perthread_corruption/index","2026/05/23/SmallbinAttack/HouseOfLore","2026/05/23/SeccompOrw读写权限漏洞利用/[SWPUCTF2024秋季新生赛]不可名状的东西","2026/05/23/UAF_useafterfree/UseAfterFree例题分析","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/index","2026/05/23/Tcache_perthread_corruption/[CISCN2021初赛]lonelywolf","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/Unlink例题分析","2026/05/23/UAF_useafterfree/index","2026/05/23/UnsortedbinAttack基本介绍/index","2026/05/23/WEB-PWN/index","2026/05/23/UnsortedbinAttack基本介绍/UnSortedbinAttack例题分析","2026/06/01/WEB-PWN/[CISCN 2026初赛]minihttpd(47解)","2026/05/23/WEB-PWN/[GHCTF2025]FruitNinja","2026/05/23/environ利用/index","2026/05/23/glibc-2.35新增保护机制/glibc-2.32malloc()_unalignedtcachechunkdetected","2026/05/23/environ利用/SSPLeak&Fork","2026/05/23/malloc_stateHijacking劫持/index","2026/05/23/glibc-2.35新增保护机制/[ISCC2024]chaos_plus(堆栈结合)","2026/05/23/glibc-2.35新增保护机制/index","2026/05/23/ret2csucsu链利用/[SWPUCTF2024秋季新生赛]出题人你到底干了什么？","2026/05/23/malloc_stateHijacking劫持/[ISCC2024]shopping多线程堆libc-2.31","2026/05/23/ret2csucsu链利用/index","2026/05/23/条件竞争漏洞/[NISACTF2022]shop_pwn","2026/05/23/条件竞争漏洞/[NepCTF2025]time多线程栈","2026/05/23/栈迁移/栈迁移利用方法分析","2026/05/23/条件竞争漏洞/index","2026/05/23/格式化字符串利用方式/axb_2019_fmt64(格式化单字节修改--_x00截断）","2026/05/23/栈迁移/[HDCTF2023]Makewish","2026/05/23/格式化字符串利用方式/fmtstr__[HDCTF2023]Minions","2026/05/23/格式化字符串利用方式/index","2026/05/23/简单栈溢出ret2text/ret2text的深入分析","2026/05/23/栈迁移/index","2026/05/23/简单栈溢出ret2text/index","2026/12/08/cisco-rv340-rce","2026/12/08/ai-cli-agent-workflow","2026/12/08/fortigate-cve-2024-21762","2026/12/08/aflplusplus","2026/12/08/fortigate-lab","2026/12/08/house-of-basic-heap","2026/12/08/ollvm","2026/12/08/ret2dir-minilctf-2022","2026/12/08/iofile-heap-arsenal","2026/12/08/libc-base-tricks","2026/12/08/sudo-cve-2021-3156","2026/12/08/unicorn"]},{"key":"pwn","title":"pwn知识集结","total":112,"paths":["2026/12/08/iofile-heap-arsenal","2026/12/08/house-of-basic-heap","2026/12/08/libc-base-tricks","2026/05/23/简单栈溢出ret2text/index","2026/05/23/简单栈溢出ret2text/ret2text的深入分析","2026/05/23/Shellcode利用原理及方法","2026/05/23/可见字符shellcode","2026/05/23/ret2textret2syscallret2libc","2026/05/23/关于是否进行栈对齐的分析","2026/05/23/对于send和sendline的思考","2026/05/23/绕过防御之击败canary保护","2026/05/23/绕过防御之击败PIE保护","2026/05/23/格式化字符串利用方式/index","2026/05/23/格式化字符串利用方式/axb_2019_fmt64(格式化单字节修改--_x00截断）","2026/05/23/格式化字符串利用方式/fmtstr__[HDCTF2023]Minions","2026/05/23/特殊的栈溢出-整数溢出","2026/05/23/栈保护全开的攻击手法(例)","2026/05/23/One-gadgets","2026/05/23/栈迁移/index","2026/05/23/栈迁移/栈迁移利用方法分析","2026/05/23/栈迁移/[HDCTF2023]Makewish","2026/05/23/ret2csucsu链利用/index","2026/05/23/ret2csucsu链利用/[SWPUCTF2024秋季新生赛]出题人你到底干了什么？","2026/05/23/一些常用函数的调用总结","2026/05/23/SeccompOrw读写权限漏洞利用/index","2026/05/23/SeccompOrw读写权限漏洞利用/pwnable.tworw例题","2026/05/23/SeccompOrw读写权限漏洞利用/[SWPUCTF2024秋季新生赛]不可名状的东西","2026/05/23/什么是Fork","2026/05/23/SSPLeak_libc2.27","2026/05/23/environ利用/index","2026/05/23/environ利用/SSPLeak&Fork","2026/05/23/libc_start_main","2026/05/23/SROP利用技巧/index","2026/05/23/SROP利用技巧/SROP链利用","2026/05/23/SROP利用技巧/栈迁移SROP","2026/05/23/SROP利用技巧/ORW+栈迁移SROP","2026/05/23/条件竞争漏洞/index","2026/05/23/条件竞争漏洞/[NepCTF2025]time多线程栈","2026/05/23/条件竞争漏洞/[NISACTF2022]shop_pwn","2026/05/23/堆利用的总结--_","2026/05/23/堆利用_glibc内存管理","2026/05/23/内存空间的开辟与释放","2026/05/23/UAF_useafterfree/index","2026/05/23/UAF_useafterfree/UseAfterFree例题分析","2026/05/23/FastbinDOUBLEFREE","2026/05/23/fastbin错位伪造","2026/05/23/Off-By-One漏洞原理及利用/index","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-ONE例题分析","2026/05/23/Off-By-One漏洞原理及利用/OFF-BY-NULLTcachebin","2026/05/23/对于got和hook的讨论","2026/05/23/Heap与Bins命令","2026/05/23/ChunkExtend&Overlapping/index","2026/05/23/ChunkExtend&Overlapping/Overlap2.23libc例题","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/index","2026/05/23/Unlink漏洞原理及利用（Unsortedbin）/Unlink例题分析","2026/05/23/House_of_Spirit（FastbinAttack）/index","2026/05/23/House_of_Spirit（FastbinAttack）/LCTF_2016Pwn200","2026/05/23/House_of_Spirit（FastbinAttack）/libc-2.35","2026/05/23/Alloc_to_Stack&ArbitaryAlloc","2026/05/23/HouseOfForce（topchunk）/index","2026/05/23/HouseOfForce（topchunk）/HouseOfForce例题","2026/05/23/UnsortedbinAttack基本介绍/index","2026/05/23/UnsortedbinAttack基本介绍/UnSortedbinAttack例题分析","2026/05/23/UnSortedbin_leak_libc_base","2026/05/23/main_arena结构","2026/05/23/SmallbinAttack/index","2026/05/23/SmallbinAttack/HouseOfLore","2026/05/23/LargebinAttack/index","2026/05/23/LargebinAttack/0ctf_2018_heapstorm2","2026/05/23/IO_FILE结构分析","2026/05/23/IO_FILE之FSOP链","2026/05/23/HouseofOrangeglibc-2.23/index","2026/05/23/HouseofOrangeglibc-2.23/houseoforange_hitcon_2016","2026/05/23/TcachebinAttack基本介绍","2026/05/23/Tcachedup","2026/05/23/TcachePoisoning","2026/05/23/Tcache_perthread_corruption/index","2026/05/23/Tcache_perthread_corruption/[CISCN2021初赛]lonelywolf","2026/05/23/glibc-2.35新增保护机制/index","2026/05/23/glibc-2.35新增保护机制/[ISCC2024]chaos_plus(堆栈结合)","2026/05/23/glibc-2.35新增保护机制/glibc-2.32malloc()_unalignedtcachechunkdetected","2026/05/23/两种方法计算main_arena和environ之间的偏移","2026/05/23/realloc_hook劫持篡改gadgets","2026/05/23/HouseofApple2libc-2.35/index","2026/05/23/HouseofApple2libc-2.35/LitCTF2024heap-2.35","2026/05/23/IO_2_1_stdout泄露libc/index","2026/05/23/IO_2_1_stdout泄露libc/[2021长城杯]K1ng_in_h3Ap_I","2026/05/23/HouseofRoman/index","2026/05/23/HouseofRoman/npuctf_2020_bad_guy","2026/05/23/HouseofRoman/de1ctf_2019_weapon","2026/05/23/malloc_stateHijacking劫持/index","2026/05/23/malloc_stateHijacking劫持/[ISCC2024]shopping多线程堆libc-2.31","2026/05/23/SetContentShellcode","2026/05/23/SetContentORWlibc-2.27","2026/06/09/[CISCN 2022 华东北]bigduck-2.33双打法","2026/05/23/HouseOfRabbit","2026/05/23/HouseOfEinherjar/index","2026/05/23/HouseOfEinherjar/CTFHubHouseofEinherjar","2026/05/23/HouseOfBotcake/index","2026/05/23/HouseOfBotcake/[CISCN2022]华东北赛区blueNSS","2026/05/23/HouseOfBanana/index","2026/05/23/HouseOfBanana/CTFSHOW_元旦水友杯_2024_Heap_Harmony_Festivity","2026/05/23/HouseOfKiwi/index","2026/05/23/HouseOfKiwi/nepctf-2021NULL_FXCK","2026/05/23/HouseOfCat/index","2026/05/23/HouseOfCat/[强网杯2022]HouseofCat","2026/05/23/HouseOfEmma/index","2026/05/23/HouseOfEmma/[湖湘杯2021]house_of_emma","2026/05/23/HouseOfMuney/index","2026/05/23/HouseOfMuney/[CISCN2023]muney","2026/06/19/PHP-PWN d3ctf2024-pwnshell","2026/05/23/VMpwn"]},{"key":"iot","title":"IOT","total":10,"paths":["2026/12/08/sudo-cve-2021-3156","2026/12/08/aflplusplus","2026/12/08/cisco-rv340-rce","2026/12/08/fortigate-cve-2024-21762","2026/12/08/fortigate-lab","2026/09/29/Vivotek 摄像头 HTTP 缓冲区溢出漏洞","2026/08/29/CVE-2018-5767(Tenda AC15 15.03.1.16_multi)","2026/08/17/湾区杯2025-pwn","2026/05/23/ARM-PWN/ROPEmporiumARMx32","2026/05/23/ARM-PWN/Shanghai2018_baby_arm"]},{"key":"kernel","title":"Kernel","total":6,"paths":["2026/12/08/ret2dir-minilctf-2022","2026/05/23/KernelPWN/index","2026/05/23/KernelPWN/初识KernelPWN","2026/05/23/KernelPWN/[CISCN2017]kernel-babydriver","2026/06/19/Pwn.college-Kernel-1-6","2026/06/19/ret2usr_smep绕过_kpti绕过 QWB2018-core"]},{"key":"ai","title":"AI","total":1,"paths":["2026/12/08/ai-cli-agent-workflow"]},{"key":"android","title":"安卓逆向","total":2,"paths":["2026/12/08/unicorn","2026/12/08/ollvm"]},{"key":"intranet","title":"内网渗透","total":0,"paths":[]}]};
+</script>
+
+<script src="/HFTTC.github.io/js/delight.js"></script>
+
+
+  
+<script src="/HFTTC.github.io/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/HFTTC.github.io/js/pjax_script.js" data-pjax></script>
+
+
+  
+<script src="/HFTTC.github.io/js/generator_search.js" defer></script>
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "HFTTC",
+          title: "Unicorn 简介与使用",
+          url: "https://idcm-svg.github.io/HFTTC.github.io/2026/12/08/unicorn/",
+          excerpt: "",
+          description: "",
+          stripContent: "Unicorn 简介：Unicorn 是一个基于 QEMU 的轻量级、多平台、多架构 CPU 模拟器框架 相比于重量级的符号执行框架，例如 angr，Unicorn 虽然没有内置 Z3 约束求解器，但是凭借机智的性能，有好的 API 设计以及强大的 Hook 机制成为了二进制分析、反混淆的利器  核心特性：   多架构支持：覆盖 ARM，ARM64，MIPS，x86，x64 等主流架构 极致轻量：基于纯 C 语言实现，无复杂的依赖链，API 设计直观且架构中立 高性能：利用 JIT(Just-I",
+          date: "Tue Dec 08 2026 02:03:20 GMT+0800",
+          updated: "Tue Dec 08 2026 02:49:33 GMT+0800",
+          cover: "/HFTTC.github.io/images/android/covers/unicorn.jpg",
+        };
+      </script>
+        
+<script src="/HFTTC.github.io/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/HFTTC.github.io/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+<script data-pjax>
+  var loadScript = (src, integrity) => {
+    const script = document.createElement('script');
+    script.src = src;
+    if (integrity) script.integrity = integrity;
+    script.crossOrigin = 'anonymous';
+    return script;
+  };
+
+  var commentConfigKeys = ["utterances"];
+  var commentConfig = {
+    utterances: {
+      enable: true,
+      load: () => {
+        const container = document.querySelector('.utterances-comment'); 
+        if (!container) return;
+        container.style.display = 'block';
+
+        let theme = 'auto';
+        const parsedTheme = theme === 'auto' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'github-dark' : 'github-light') : theme;
+
+        // 创建 utterances 脚本
+        const script = document.createElement('script');
+        script.src = 'https://utteranc.es/client.js';
+        script.setAttribute('repo', 'IDCM-svg/HFTTC.github.io');
+        script.setAttribute('issue-term', 'pathname');
+        script.setAttribute('theme', parsedTheme);
+        script.setAttribute('crossorigin', 'anonymous');
+        script.async = true;
+
+        // 清空容器（防止重复加载）并插入脚本
+        container.innerHTML = '';
+        container.appendChild(script);
+        if (theme === 'auto') {
+          const themeHandler = (e) => {
+            const iframe = container.querySelector('iframe.utterances-frame');
+            if (!iframe || !iframe.contentWindow) {
+              document.body.removeEventListener('reimu:theme-set', themeHandler);
+              return;
+            }
+            iframe.contentWindow.postMessage({ type: 'set-theme', theme: e.detail.isDark ? 'github-dark' : 'github-light' }, 'https://utteranc.es');
+          };
+          document.body.addEventListener('reimu:theme-set', themeHandler);
+        }
+      }
+    },
+  }
+  commentConfig.enable = commentConfigKeys.some(key => commentConfig[key].enable);
+
+  var defaultComment = '';
+  if (commentConfig.enable) {
+    // 1. 首先检查localStorage中是否有保存的评论类型
+    var savedCommentType = localStorage.getItem('commentType');
+    
+    // 2. 如果localStorage中有值且对应的评论系统可用，就使用它
+    if (savedCommentType) {
+      if (commentConfig[savedCommentType]?.enable) {
+        defaultComment = savedCommentType;
+      }
+    }
+    
+    // 3. 如果localStorage无效，检查配置的默认评论系统
+    if (!defaultComment) {
+      var configDefault = 'utterances';
+      if (commentConfig[configDefault]?.enable) {
+        defaultComment = configDefault;
+      }
+    }
+    
+    // 4. 如果前两项都无效，按指定顺序找到第一个可用的评论系统
+    if (!defaultComment) {
+      defaultComment = commentConfigKeys.find(sys => commentConfig[sys].enable) || '';
+    }
+  }
+  function loadComments() {
+    if (!commentConfig.enable) return;
+    const loadedComments = {
+      valine: false,
+      waline: false,
+      twikoo: false,
+      gitalk: false,
+      giscus: false,
+      utterances: false,
+      beaudar: false,
+      disqus: false,
+    };
+
+    // 隐藏所有评论容器
+    const hideAllComments = () => {
+      const commentContainers = document.querySelectorAll('.comment');
+      commentContainers.forEach(container => {
+        container.style.display = 'none';
+      });
+    };
+
+    // 按需加载评论系统
+    const loadCommentSystem = (type) => {
+      if (loadedComments[type]) {
+        // 如果已加载，只需显示对应容器
+        document.querySelector(`.${type}-comment`).style.display = 'block';
+        return;
+      }
+
+      // 根据类型加载对应的脚本
+      commentConfig[type]?.load();
+      loadedComments[type] = true;
+    };
+
+    // 评论组件选择器
+    const changeActiveCommentItems = (item) => {
+      const commentItems = document.querySelectorAll('.selector-item');
+      for (let i = 0; i < commentItems.length; i++) {
+        commentItems[i].classList.remove('active');
+      }
+      item.classList.add('active');
+
+      // 获取要加载的评论系统类型
+      const commentType = item.getAttribute('data-selector');
+
+      // 隐藏所有评论系统
+      hideAllComments();
+
+      // 加载选中的评论系统
+      loadCommentSystem(commentType);
+    };
+
+    const commentInit = () => {
+      // 评论组件选择器点击事件
+      const commentItems = document.querySelectorAll('.selector-item');
+      for (let item of commentItems) {
+        item.addEventListener('click', () => {
+          // 保存选择器状态
+          const commentType = item.getAttribute('data-selector');
+          window.localStorage.setItem('commentType', commentType);
+          // 切换选中状态
+          changeActiveCommentItems(item);
+        });
+      }
+
+      // 检查是否需要加载默认评论系统
+      if (defaultComment) {
+        const defaultSelectorItem = document.querySelector(`[data-selector="${defaultComment}"]`);
+        if (!defaultSelectorItem) return;
+        defaultSelectorItem.style.display = 'block';
+        defaultSelectorItem.classList.add('active');
+        loadCommentSystem(defaultComment);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', commentInit);
+    } else {
+      commentInit();
+    }
+  };
+  loadComments();
+</script>
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.3' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    Promise.all([
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        return Promise.all(registrations.map((registration) => registration.unregister()));
+      }),
+      ('caches' in window)
+        ? caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+        : Promise.resolve()
+    ]).then(() => {
+      if (!sessionStorage.getItem('sw-cache-cleared')) {
+        sessionStorage.setItem('sw-cache-cleared', '1');
+        window.location.reload();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>

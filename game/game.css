@@ -1,0 +1,137 @@
+.lua-game-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 0 24px;
+}
+
+.lua-game-intro {
+  position: relative;
+  z-index: 2;
+  margin: 18px 0 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--color-wrap);
+  color: var(--color-default);
+  font-size: 14px;
+  line-height: 1.8;
+  box-shadow: var(--shadow-card);
+}
+
+.lua-game-intro p {
+  margin: 0 0 4px;
+}
+
+.lua-game-controls {
+  color: var(--grey-9);
+  font-size: 13px;
+}
+
+.lua-game-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #21252b;
+  box-shadow:
+    0 0 0 2px rgba(255, 78, 78, 0.38),
+    0 0 0 6px #21252b,
+    0 0 0 8px rgba(255, 78, 78, 0.22),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+#lua-game {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 600;
+  outline: none;
+  touch-action: none;
+}
+
+#lua-game:focus-visible {
+  outline: 2px solid var(--red-1);
+  outline-offset: -2px;
+}
+
+.lua-game-error {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 16px;
+  z-index: 2;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(120, 20, 20, 0.92);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.lua-game-touch {
+  display: none;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lua-game-touch .lua-pad {
+  display: flex;
+  gap: 8px;
+}
+
+.lua-game-touch button {
+  width: 54px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: var(--color-wrap);
+  color: var(--red-1);
+  font-size: 18px;
+  line-height: 1;
+  touch-action: none;
+}
+
+.lua-game-touch button.is-down {
+  transform: scale(0.94);
+  background: var(--red-5);
+}
+
+.lua-game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.lua-game-actions button {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 82, 82, 0.3);
+  border-radius: 8px;
+  background: var(--color-wrap);
+  color: var(--red-1);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lua-game-actions button:hover {
+  background: var(--red-5);
+}
+
+@media (hover: none), (max-width: 767px) {
+  .lua-game-touch {
+    display: flex;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .lua-game-intro {
+    font-size: 13px;
+  }
+
+  .lua-game-touch button {
+    width: 46px;
+    height: 44px;
+  }
+}
