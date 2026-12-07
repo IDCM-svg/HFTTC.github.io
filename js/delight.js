@@ -7,7 +7,7 @@
   var root = window.__REIMU_ROOT__ || '/';
   var STORE_KEY = 'reimu_mascot_dismissed';
   var READ_KEY = 'reimu_read_posts';
-  var SEASON_KEY = 'reimu_season';
+  var SEASON_KEY = 'reimu_season_v2';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var achievementData = window.__REIMU_ACHIEVEMENTS__ || { total: 0, paths: {}, tags: [] };
 
@@ -796,9 +796,9 @@
 
   function initSeason() {
     try {
-      seasonState = localStorage.getItem(SEASON_KEY) || 'off';
+      seasonState = localStorage.getItem(SEASON_KEY) || 'snow';
     } catch (e) {}
-    if (['off', 'sakura', 'snow'].indexOf(seasonState) === -1) seasonState = 'off';
+    if (['off', 'sakura', 'snow'].indexOf(seasonState) === -1) seasonState = 'snow';
 
     var subNav = doc.querySelector('#sub-nav');
     if (!subNav) return;
